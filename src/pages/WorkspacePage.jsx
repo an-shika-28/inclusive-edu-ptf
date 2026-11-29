@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -13,9 +13,7 @@ import MaterialPreview from '../components/workspace/MaterialPreview';
 import ModeSelector from '../components/accessibility/ModeSelector';
 import VisualMode from '../features/visual/VisualMode';
 import {
-  getSharedMaterials,
-  getStudentMaterials,
-  getTeacherMaterials
+  getMaterialById
 } from '../services/materialService';
 
 export default function WorkspacePage() {
@@ -24,23 +22,41 @@ export default function WorkspacePage() {
   const navigate = useNavigate();
   const [activeMode, setActiveMode] = useState('visual');
 
-  const { material, loadError } = useMemo(() => {
-    const collections = [
-      getTeacherMaterials().items,
-      getSharedMaterials().items,
-      getStudentMaterials().items
-    ];
-    const seen = new Set();
-    const found = collections.flat().find((item) => {
-      if (seen.has(item.id)) return false;
-      seen.add(item.id);
-      return item.id === materialId;
-    });
+  const [material, setMaterial] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
-    return found
-      ? { material: found, loadError: '' }
-      : { material: null, loadError: 'We could not find a material with this ID.' };
-  }, [materialId]);
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadMaterial = async () => {
+      setIsLoading(true);
+      setLoadError('');
+      setMaterial(null);
+
+      try {
+        const response = await getMaterialById(materialId);
+
+        if (!cancelled) {
+          setMaterial(response.item);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setLoadError(error.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+  loadMaterial();
+
+  return () => {
+    cancelled = true;
+  };
+}, [materialId]);
 
   const handleBack = () => {
     const dashboardPath = location.state?.dashboardPath;
@@ -57,6 +73,18 @@ export default function WorkspacePage() {
 
     navigate('/');
   };
+
+  if (isLoading) {
+    return (
+      <main className="min-h-screen py-8">
+        <PageContainer>
+          <Card className="p-8 text-center">
+            <p role="status">Loading your material...</p>
+          </Card>
+        </PageContainer>
+      </main>
+    );
+  }
 
   if (loadError || !material) {
     return (

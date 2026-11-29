@@ -1,100 +1,99 @@
+const API_BASE = (
+  import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000'
+).replace(/\/$/, '');
 
-import { mockMaterials } from '../data/mockMaterials';
+const MATERIALS_URL = `${API_BASE}/api/materials`;
 
-// Temporary mock storage until backend integration
-let materials = [...mockMaterials];
-
-// Convert file extension into the agreed Material category
-const getFileType = (fileName) => {
-  const extension = fileName.split('.').pop().toLowerCase();
-
-  if (extension === 'pdf') return 'pdf';
-
-  if (['png', 'jpg', 'jpeg', 'webp'].includes(extension)) {
-    return 'image';
-  }
-
-  if (['mp3', 'wav'].includes(extension)) {
-    return 'audio';
-  }
-
-  if (['mp4', 'webm'].includes(extension)) {
-    return 'video';
-  }
-
-  return 'text';
-};
-
-// Get teacher's materials
-export const getTeacherMaterials = () => ({
-  items: materials.filter(
-    (item) => item.ownerRole === 'teacher'
-  )
-});
-
-// Get materials shared with students
-export const getSharedMaterials = () => ({
-  items: materials.filter(
-    (item) =>
-      item.ownerRole === 'teacher' &&
-      item.visibility === 'shared'
-  )
-});
-
-// Get student's own uploads
-export const getStudentMaterials = () => ({
-  items: materials.filter(
-    (item) => item.ownerRole === 'student'
-  )
-});
-
-// Upload a new material
-export const uploadMaterial = (file, ownerRole) => {
-  if (!['teacher', 'student'].includes(ownerRole)) {
-    throw new Error('Invalid owner role.');
-  }
-
-  const newMaterial = {
-    id: Date.now().toString(),
-    title: file.name,
-    fileName: file.name,
-    fileType: getFileType(file.name),
-    mimeType: file.type,
-    ownerId: ownerRole === 'teacher' ? 'teacher01' : 'student01',
-    ownerRole,
-    visibility: 'private',
-    createdAt: new Date().toISOString(),
-    status: 'ready',
-    fileUrl: URL.createObjectURL(file)
-  };
-
-  materials = [newMaterial, ...materials];
-
-  return { item: newMaterial };
-};
-
-// Share or unshare a material
-export const updateMaterialVisibility = (id, visibility) => {
-  if (!['shared', 'private'].includes(visibility)) {
-    throw new Error('Invalid visibility value.');
-  }
-
-  materials = materials.map((item) =>
-    item.id === id
-      ? { ...item, visibility }
-      : item
-  );
+const normalizeMaterial = (material) => {
+  if (!material) return null;
 
   return {
-    item: materials.find((item) => item.id === id) || null
+    ...material,
+    fileUrl: new URL(material.fileUrl, API_BASE).href
   };
 };
 
-// Delete a material
-export const deleteMaterial = (id) => {
-  materials = materials.filter(
-    (item) => item.id !== id
+const apiRequest = async (url, options = {}) => {
+  let response;
+
+  try {
+    response = await fetch(url, options);
+  } catch {
+    throw new Error(
+      'Cannot connect to the backend. Make sure Flask is running.'
+    );
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || `Request failed (${response.status}).`
+    );
+  }
+
+  if (Array.isArray(data.items)) {
+    data.items = data.items.map(normalizeMaterial);
+  }
+
+  if (data.item) {
+    data.item = normalizeMaterial(data.item);
+  }
+
+  return data;
+};
+
+
+// Get teacher's materials
+export const getTeacherMaterials = () =>
+  apiRequest(`${MATERIALS_URL}?scope=teacher`);
+
+
+// Get shared materials
+export const getSharedMaterials = () =>
+  apiRequest(`${MATERIALS_URL}?scope=shared`);
+
+
+// Get student's own materials
+export const getStudentMaterials = () =>
+  apiRequest(`${MATERIALS_URL}?scope=student`);
+
+
+// Get individual material
+export const getMaterialById = (id) =>
+  apiRequest(`${MATERIALS_URL}/${encodeURIComponent(id)}`);
+
+
+// Upload material
+export const uploadMaterial = (file, ownerRole) => {
+  const formData = new FormData();
+
+  formData.append('file', file);
+  formData.append('ownerRole', ownerRole);
+
+  return apiRequest(MATERIALS_URL, {
+    method: 'POST',
+    body: formData
+  });
+};
+
+
+// Share or unshare material
+export const updateMaterialVisibility = (id, visibility) =>
+  apiRequest(
+    `${MATERIALS_URL}/${encodeURIComponent(id)}/visibility`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ visibility })
+    }
   );
 
-  return { success: true };
-};
+
+// Delete material
+export const deleteMaterial = (id) =>
+  apiRequest(`${MATERIALS_URL}/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  });

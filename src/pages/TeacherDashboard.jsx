@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import '../Dashboard.css';
 import FileUpload from '../components/FileUpload';
 import MaterialCard from '../components/MaterialCard';
@@ -12,9 +12,7 @@ import {
 } from '../services/materialService';
 
 export default function TeacherDashboard() {
-  const [materials, setMaterials] = useState(
-    () => getTeacherMaterials().items
-  );
+  const [materials, setMaterials] = useState([]);
 
   const [search, setSearch] = useState('');
   const [fileTypeFilter, setFileTypeFilter] = useState('all');
@@ -22,6 +20,23 @@ export default function TeacherDashboard() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState('');
   const [uploadError, setUploadError] = useState('');
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadMaterials = async () => {
+      try {
+        const response = await getTeacherMaterials();
+        setMaterials(response.items);
+      } catch (error) {
+        setUploadError(error.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadMaterials();
+  }, []);
 
   const handleUpload = async (file) => {
     if (isUploading) return;
@@ -31,9 +46,7 @@ export default function TeacherDashboard() {
     setUploadError('');
 
     try {
-      const response = await Promise.resolve(
-        uploadMaterial(file, 'teacher')
-      );
+      const response = await uploadMaterial(file, 'teacher');
 
       setMaterials((previous) => [
         response.item,
@@ -52,21 +65,56 @@ export default function TeacherDashboard() {
     }
   };
 
-  const handleShare = (material) => {
+  const handleShare = async (material) => {
+    setUploadError('');
+    setUploadMessage('');
+
     const newVisibility =
       material.visibility === 'shared' ? 'private' : 'shared';
 
-    updateMaterialVisibility(material.id, newVisibility);
-    setMaterials(getTeacherMaterials().items);
+    try {
+      const response = await updateMaterialVisibility(
+        material.id,
+        newVisibility
+      );
+
+      setMaterials((previous) =>
+        previous.map((item) =>
+          item.id === material.id ? response.item : item
+        )
+      );
+
+      setUploadMessage(
+        newVisibility === 'shared'
+          ? 'Material shared with students.'
+          : 'Material is now private.'
+      );
+    } catch (error) {
+      setUploadError(error.message);
+    }
   };
 
-  const handleDelete = (id) => {
-    if (!window.confirm('Are you sure you want to delete this material?')) {
+  const handleDelete = async (id) => {
+    if (!window.confirm(
+      'Are you sure you want to delete this material?'
+    )) {
       return;
     }
 
-    deleteMaterial(id);
-    setMaterials(getTeacherMaterials().items);
+    setUploadError('');
+    setUploadMessage('');
+
+    try {
+      await deleteMaterial(id);
+
+      setMaterials((previous) =>
+        previous.filter((item) => item.id !== id)
+      );
+
+      setUploadMessage('Material deleted successfully.');
+    } catch (error) {
+      setUploadError(error.message);
+    }
   };
 
   const filteredMaterials = materials.filter((material) => {
@@ -80,6 +128,14 @@ export default function TeacherDashboard() {
 
     return matchesSearch && matchesType;
   });
+
+  if (isLoading) {
+    return (
+      <div className="dashboard">
+        <p role="status">Loading your materials...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard">

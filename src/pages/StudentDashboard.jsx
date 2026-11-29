@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import '../Dashboard.css';
 import FileUpload from '../components/FileUpload';
 import MaterialCard from '../components/MaterialCard';
@@ -19,13 +19,31 @@ export default function StudentDashboard() {
   const [uploadMessage, setUploadMessage] = useState('');
   const [uploadError, setUploadError] = useState('');
 
-  const [sharedMaterials, setSharedMaterials] = useState(
-    () => getSharedMaterials().items
-  );
+  const [sharedMaterials, setSharedMaterials] = useState([]);
+  const [myMaterials, setMyMaterials] = useState([]);
 
-  const [myMaterials, setMyMaterials] = useState(
-    () => getStudentMaterials().items
-  );
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadMaterials = async () => {
+      try {
+        const [sharedResponse, studentResponse] =
+          await Promise.all([
+            getSharedMaterials(),
+            getStudentMaterials()
+          ]);
+
+        setSharedMaterials(sharedResponse.items);
+        setMyMaterials(studentResponse.items);
+      } catch (error) {
+        setUploadError(error.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadMaterials();
+  }, []);
 
   const handleUpload = async (file) => {
     if (isUploading) return;
@@ -35,9 +53,7 @@ export default function StudentDashboard() {
     setUploadError('');
 
     try {
-      const response = await Promise.resolve(
-        uploadMaterial(file, 'student')
-      );
+      const response = await uploadMaterial(file, 'student');
 
       setMyMaterials((previous) => [
         response.item,
@@ -45,7 +61,9 @@ export default function StudentDashboard() {
       ]);
 
       setActiveTab('mine');
-      setUploadMessage('Upload complete! Your file was added successfully.');
+      setUploadMessage(
+        'Upload complete! Your file was added successfully.'
+      );
     } catch (error) {
       setUploadError(
         error.message || 'Upload failed. Please try again.'
@@ -55,18 +73,30 @@ export default function StudentDashboard() {
     }
   };
 
-  const handleSharedTab = () => {
-    const latestMaterials = getSharedMaterials().items;
-
+  const handleSharedTab = async () => {
     setActiveTab('shared');
     setSearch('');
-    setSharedMaterials(latestMaterials);
+    setUploadError('');
+
+    try {
+      const response = await getSharedMaterials();
+      setSharedMaterials(response.items);
+    } catch (error) {
+      setUploadError(error.message);
+    }
   };
 
-  const handleMyUploadsTab = () => {
+  const handleMyUploadsTab = async () => {
     setActiveTab('mine');
     setSearch('');
-    setMyMaterials(getStudentMaterials().items);
+    setUploadError('');
+
+    try {
+      const response = await getStudentMaterials();
+      setMyMaterials(response.items);
+    } catch (error) {
+      setUploadError(error.message);
+    }
   };
 
   const displayedMaterials =
@@ -85,6 +115,14 @@ export default function StudentDashboard() {
 
     return matchesSearch && matchesType;
   });
+
+  if (isLoading) {
+    return (
+      <div className="dashboard">
+        <p role="status">Loading your learning materials...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard">
