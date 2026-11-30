@@ -9,6 +9,7 @@ from routes.materials import materials_bp
 def create_app():
 
     app = Flask(__name__)
+    CORS(app)
 
     app.config.from_object(Config)
 
