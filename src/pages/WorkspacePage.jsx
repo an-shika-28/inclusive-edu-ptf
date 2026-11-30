@@ -12,6 +12,8 @@ import Button from '../components/ui/Button';
 import MaterialPreview from '../components/workspace/MaterialPreview';
 import ModeSelector from '../components/accessibility/ModeSelector';
 import VisualMode from '../features/visual/VisualMode';
+import HearingMode from '../features/hearing/HearingMode';
+import LearningSupportMode from '../features/learning-support/LearningSupportMode';
 import {
   getMaterialById
 } from '../services/materialService';
@@ -150,18 +152,8 @@ export default function WorkspacePage() {
 
               <div className="mt-4">
                 {activeMode === 'visual' && <VisualMode material={material} />}
-                {activeMode === 'hearing' && (
-                  <ModePlaceholder
-                    title="Hearing Mode"
-                    message="Hearing Mode is ready for Member D integration. Transcripts and captions will appear here."
-                  />
-                )}
-                {activeMode === 'learning' && (
-                  <ModePlaceholder
-                    title="Learning Support Mode"
-                    message="Learning Support Mode is ready for Member D integration. Reading assistance and simplification will appear here."
-                  />
-                )}
+                {activeMode === 'hearing' && <HearingMode material={material} />}
+                {activeMode === 'learning' && <LearningSupportMode material={material} />}
               </div>
             </Card>
           </aside>
@@ -177,14 +169,5 @@ function InfoItem({ label, value }) {
       <dt className="text-xs font-bold uppercase tracking-wide text-[#798478]">{label}</dt>
       <dd className="mt-1 break-words text-sm font-semibold text-[#30484a]">{value}</dd>
     </div>
-  );
-}
-
-function ModePlaceholder({ title, message }) {
-  return (
-    <Card className="p-5 text-center">
-      <h3 className="font-bold text-[#30484a]">{title}</h3>
-      <p className="mt-2 text-sm text-[#536466]" aria-live="polite">{message}</p>
-    </Card>
   );
 }
