@@ -230,6 +230,7 @@ export default function StudentDashboard() {
           <option value="text">Text</option>
           <option value="image">Images</option>
           <option value="audio">Audio</option>
+          <option value="video">Video</option>
         </select>
 
         <div className="materials-list">
