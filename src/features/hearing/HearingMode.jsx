@@ -1,248 +1,525 @@
+
 import { useEffect, useRef, useState } from 'react';
+
 import {
-  AlertCircle,
-  Captions,
-  CheckCircle2,
-  FileAudio,
   Headphones,
+  Captions,
+  Copy,
+  Download,
+  AlertCircle,
   LoaderCircle
 } from 'lucide-react';
+
 import Button from '../../components/ui/Button';
-import Badge from '../../components/ui/Badge';
+
 import {
-  getTranscriptionJob,
-  isMockMode,
-  transcribeMaterial
+  transcribeMaterial,
+  getTranscriptionJob
 } from '../../services/accessibilityService';
 
-const POLL_INTERVAL_MS = 1000;
-const MAX_POLLS = 60; // about one minute, then show a timeout message
+const sleep = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function formatTime(seconds, detailed = false) {
 
-// The key makes React reset all hearing state whenever the material changes.
-export default function HearingMode({ material }) {
-  return <HearingPanel key={material?.id ?? 'no-material'} material={material} />;
+  const ms = Math.max(0, Math.round(seconds * 1000));
+
+  const hours = Math.floor(ms / 3600000);
+  const minutes = Math.floor(ms / 60000) % 60;
+  const secs = Math.floor(ms / 1000) % 60;
+
+  const pad = value => String(value).padStart(2, '0');
+
+  if (detailed) {
+
+    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${String(ms % 1000).padStart(3, '0')}`;
+
+  }
+
+  return hours
+    ? `${pad(hours)}:${pad(minutes)}:${pad(secs)}`
+    : `${pad(minutes)}:${pad(secs)}`;
 }
 
-function HearingPanel({ material }) {
-  // status: 'idle' | 'processing' | 'success' | 'error'
-  const [status, setStatus] = useState('idle');
-  const [transcript, setTranscript] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'copied' | 'failed'
-  const runIdRef = useRef(0);
 
-  // Stop any running transcription check when leaving this mode.
-  useEffect(() => {
-    return () => {
-      runIdRef.current += 1;
-    };
-  }, []);
+function createVTT(segments) {
 
-  if (!material) {
-    return (
-      <StateMessage
-        icon={AlertCircle}
-        title="No material selected"
-        message="Open a material from your dashboard to use Hearing Mode."
-      />
-    );
-  }
+  return 'WEBVTT\n\n' + segments.map((segment, index) => {
 
-  if (!['audio', 'video'].includes(material.fileType)) {
-    return (
-      <StateMessage
-        icon={FileAudio}
-        title="Transcripts are for audio and video"
-        message={`This material is a ${material.fileType} file, so there is no speech to transcribe. Open an audio or video file to use Hearing Mode.`}
-        isAlert
-      />
-    );
-  }
+    const text = segment.text.replace(/-->/g, '→');
 
-  if (material.status === 'processing') {
-    return (
-      <StateMessage
-        icon={LoaderCircle}
-        title="Material is still processing"
-        message="You can generate a transcript once processing is complete."
-        spin
-      />
-    );
-  }
+    return `${index + 1}\n${formatTime(segment.start, true)} --> ${formatTime(segment.end, true)}\n${text}\n`;
 
-  if (material.status === 'failed') {
-    return (
-      <StateMessage
-        icon={AlertCircle}
-        title="Material could not be processed"
-        message="A transcript is not available for this file. Try uploading it again."
-        isAlert
-      />
-    );
-  }
+  }).join('\n');
+}
 
-  const handleGenerate = async () => {
-    runIdRef.current += 1;
-    const runId = runIdRef.current;
-    setStatus('processing');
-    setTranscript('');
-    setErrorMessage('');
-    setCopyStatus('idle');
 
-    try {
-      const started = await transcribeMaterial(material);
-      if (runId !== runIdRef.current) return;
+function downloadFile(content, filename, type) {
 
-      // The contract allows a synchronous result as well as a job id.
-      if (started.transcript) {
-        setTranscript(started.transcript);
-        setStatus('success');
-        return;
-      }
+  const blob = new Blob([content], { type });
 
-      for (let attempt = 0; attempt < MAX_POLLS; attempt += 1) {
-        await sleep(POLL_INTERVAL_MS);
-        if (runId !== runIdRef.current) return;
+  const url = URL.createObjectURL(blob);
 
-        const job = await getTranscriptionJob(started.jobId);
-        if (runId !== runIdRef.current) return;
+  const link = document.createElement('a');
 
-        if (job.status === 'completed') {
-          setTranscript(job.transcript || '');
-          setStatus('success');
-          return;
-        }
-        if (job.status === 'failed') {
-          throw new Error(job.error || 'The transcript could not be generated.');
-        }
-      }
-      throw new Error(
-        'Transcription is taking longer than expected. Please try again in a moment.'
-      );
-    } catch (error) {
-      if (runId !== runIdRef.current) return;
-      setErrorMessage(error.message || 'Something went wrong. Please try again.');
-      setStatus('error');
-    }
-  };
+  link.href = url;
+  link.download = filename;
+  link.click();
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(transcript);
-      setCopyStatus('copied');
-    } catch {
-      setCopyStatus('failed');
-    }
-  };
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
-  const hasTranscript = status === 'success' && transcript.trim() !== '';
+
+export default function HearingMode({ material }) {
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-lg font-bold text-[#30484a]">
-          <Headphones size={20} aria-hidden="true" />
-          Transcript
-        </h3>
-        {hasTranscript && (
-          <Badge variant="sage" icon={CheckCircle2}>Transcript ready</Badge>
-        )}
-        {status === 'idle' && <Badge variant="olive">No transcript yet</Badge>}
-      </div>
-
-      <p className="text-sm text-[#536466]">
-        Turn the speech in this {material.fileType} file into readable text.
-      </p>
-
-      {isMockMode && (
-        <p className="rounded-lg border border-[#A0A083]/50 bg-[#A0A083]/15 px-3 py-2 text-sm text-[#3d4b3d]">
-          Demo mode: the transcript below is sample text, not generated from your file.
-        </p>
-      )}
-
-      <Button
-        icon={Captions}
-        onClick={handleGenerate}
-        isLoading={status === 'processing'}
-        className="w-full sm:w-auto"
-      >
-        {status === 'processing'
-          ? 'Generating transcript...'
-          : status === 'success' || status === 'error'
-            ? 'Generate again'
-            : 'Generate transcript'}
-      </Button>
-
-      <div role="status" aria-live="polite">
-        {status === 'processing' && (
-          <p className="flex items-center gap-2 text-sm font-medium text-[#30484a]">
-            <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-            Processing your file. This can take a moment.
-          </p>
-        )}
-      </div>
-
-      {status === 'error' && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[#9A4A41]/40 bg-[#9A4A41]/10 p-3 text-sm text-[#6e342d]"
-        >
-          <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-bold">Transcript failed</p>
-            <p>{errorMessage} Use “Generate again” to retry.</p>
-          </div>
-        </div>
-      )}
-
-      {status === 'success' && !hasTranscript && (
-        <StateMessage
-          icon={FileAudio}
-          title="No speech found"
-          message="We could not find any speech in this file, so there is no transcript to show."
-        />
-      )}
-
-      {hasTranscript && (
-        <div>
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label="Transcript text"
-            className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#D8CEBC] bg-white p-4 text-base leading-7 text-[#2A3638]"
-          >
-            {transcript}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button variant="outline" size="sm" onClick={handleCopy}>
-              Copy transcript
-            </Button>
-            <span role="status" className="text-sm text-[#536466]">
-              {copyStatus === 'copied' && 'Transcript copied.'}
-              {copyStatus === 'failed' && 'Could not copy. Select the text and copy it manually.'}
-            </span>
-          </div>
-        </div>
-      )}
-    </div>
+    <HearingPanel
+      key={material?.id}
+      material={material}
+    />
   );
 }
 
-function StateMessage({ icon: Icon, title, message, spin = false, isAlert = false }) {
+
+function HearingPanel({ material }) {
+
+  const [status, setStatus] = useState('idle');
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const [currentTime, setCurrentTime] = useState(0);
+  const [captionsEnabled, setCaptionsEnabled] = useState(true);
+  const [fontSize, setFontSize] = useState(18);
+
+  const mediaRef = useRef(null);
+  const runIdRef = useRef(0);
+
+  useEffect(() => {
+
+    return () => {
+      runIdRef.current += 1;
+    };
+
+  }, []);
+
+  const segments = result?.segments || [];
+
+  const activeIndex = segments.findIndex(segment =>
+    currentTime >= segment.start &&
+    currentTime < segment.end
+  );
+
+  const activeCaption = segments[activeIndex]?.text || '';
+
+  async function generateTranscript() {
+
+    if (status === 'processing') return;
+
+    const runId = ++runIdRef.current;
+
+    setStatus('processing');
+    setResult(null);
+    setError('');
+    setNotice('');
+
+    try {
+
+      const started = await transcribeMaterial(material);
+
+      // Allow up to 20 minutes for CPU transcription.
+      for (let attempt = 0; attempt < 600; attempt++) {
+
+        if (runId !== runIdRef.current) return;
+
+        const job = await getTranscriptionJob(started.jobId);
+
+        if (runId !== runIdRef.current) return;
+
+        if (job.status === 'completed') {
+
+          setResult(job);
+          setStatus('success');
+          return;
+
+        }
+
+        if (job.status === 'failed') {
+
+          throw new Error(job.error || 'Transcription failed.');
+
+        }
+
+        await sleep(2000);
+      }
+
+      throw new Error(
+        'Transcription is taking longer than expected. Retry to check the existing job.'
+      );
+
+    } catch (err) {
+
+      if (runId !== runIdRef.current) return;
+
+      setError(err.message);
+      setStatus('error');
+
+    }
+  }
+
+  function seekTo(seconds) {
+
+    if (!mediaRef.current) return;
+
+    mediaRef.current.currentTime = seconds;
+    setCurrentTime(seconds);
+
+  }
+
+  async function copyTranscript() {
+
+    try {
+
+      await navigator.clipboard.writeText(
+        result?.transcript || ''
+      );
+
+      setNotice('Transcript copied.');
+
+    } catch {
+
+      setNotice('Unable to copy transcript.');
+
+    }
+  }
+
+  if (!material || !['audio', 'video'].includes(material.fileType)) {
+
+    return (
+      <div className="rounded-xl border border-[#D8CEBC] bg-[#F2EBE0] p-6 text-center">
+
+        <Headphones className="mx-auto mb-3" size={32} />
+
+        <h3 className="font-bold">
+          Audio or video required
+        </h3>
+
+        <p className="mt-2 text-sm">
+          Upload an audio or video lecture to generate
+          transcripts and captions.
+        </p>
+
+      </div>
+    );
+
+  }
+
+  const isVideo = material.fileType === 'video';
+
+  const mediaProps = {
+    ref: mediaRef,
+    src: material.fileUrl,
+    controls: true,
+    preload: 'metadata',
+    onTimeUpdate: event =>
+      setCurrentTime(event.currentTarget.currentTime),
+    onSeeked: event =>
+      setCurrentTime(event.currentTarget.currentTime),
+    onError: () =>
+      setNotice('The browser could not play this media file.')
+  };
+
   return (
-    <div
-      role={isAlert ? 'alert' : 'status'}
-      className="rounded-xl border border-[#D8CEBC] bg-[#F2EBE0] p-5 text-center"
-    >
-      <Icon
-        size={28}
-        className={`mx-auto mb-3 text-[#798478] ${spin ? 'animate-spin' : ''}`}
-        aria-hidden="true"
-      />
-      <h3 className="font-bold text-[#30484a]">{title}</h3>
-      <p className="mt-2 text-sm text-[#536466]">{message}</p>
+
+    <div className="space-y-5">
+
+      <div>
+
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+
+          <Headphones size={24} />
+
+          Hearing Mode
+
+        </h2>
+
+        <p className="mt-1 text-sm text-[#536466]">
+          Follow lectures with readable transcripts
+          and synchronized captions.
+        </p>
+
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+
+        <Button
+          icon={Captions}
+          disabled={status === 'processing'}
+          onClick={generateTranscript}
+        >
+          {status === 'processing'
+            ? 'Generating transcript...'
+            : 'Generate transcript'}
+        </Button>
+
+        <Button
+          variant="outline"
+          aria-pressed={captionsEnabled}
+          onClick={() => setCaptionsEnabled(value => !value)}
+        >
+          Captions: {captionsEnabled ? 'On' : 'Off'}
+        </Button>
+
+        <Button
+          variant="outline"
+          aria-label="Decrease transcript font size"
+          disabled={fontSize <= 14}
+          onClick={() => setFontSize(value => Math.max(14, value - 2))}
+        >
+          A−
+        </Button>
+
+        <span>{fontSize}px</span>
+
+        <Button
+          variant="outline"
+          aria-label="Increase transcript font size"
+          disabled={fontSize >= 30}
+          onClick={() => setFontSize(value => Math.min(30, value + 2))}
+        >
+          A+
+        </Button>
+
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+
+        {/* Media player */}
+
+        <section className="min-w-0 rounded-xl border border-[#D8CEBC] bg-white p-4">
+
+          <h3 className="mb-3 font-bold">
+            Lecture player
+          </h3>
+
+          {isVideo ? (
+
+            <video
+              {...mediaProps}
+              className="w-full rounded-lg bg-black"
+            />
+
+          ) : (
+
+            <audio
+              {...mediaProps}
+              className="w-full"
+            />
+
+          )}
+
+          {captionsEnabled && (
+
+            <div
+              className="mt-3 min-h-20 rounded-lg bg-black p-4 text-center text-white"
+              style={{
+                fontSize,
+                lineHeight: 1.6
+              }}
+            >
+
+              {activeCaption ||
+                (result
+                  ? 'No speech at this moment.'
+                  : 'Captions will appear after transcription.')}
+
+            </div>
+
+          )}
+
+          {result && (
+
+            <div className="mt-4 space-y-1 text-sm text-[#536466]">
+
+              <p>Detected language: {result.language}</p>
+
+              <p>Duration: {formatTime(result.duration || 0)}</p>
+
+              <p>
+                Automatically generated captions may contain errors.
+              </p>
+
+            </div>
+
+          )}
+
+        </section>
+
+        {/* Transcript */}
+
+        <section className="min-w-0 rounded-xl border border-[#D8CEBC] bg-white p-4">
+
+          <h3 className="mb-3 font-bold">
+            Timestamped transcript
+          </h3>
+
+          {status === 'processing' && (
+
+            <div
+              role="status"
+              className="flex min-h-56 flex-col items-center justify-center gap-3 text-center"
+            >
+
+              <LoaderCircle
+                size={32}
+                className="animate-spin"
+              />
+
+              <p>Transcribing your lecture...</p>
+
+              <p className="text-sm opacity-70">
+                The first run may take longer while
+                the model downloads.
+              </p>
+
+            </div>
+
+          )}
+
+          {status === 'idle' && (
+
+            <p className="py-12 text-center text-sm opacity-70">
+              Generate a transcript to follow this lecture.
+            </p>
+
+          )}
+
+          {status === 'success' && segments.length === 0 && (
+
+            <p role="status">
+              No recognizable speech was detected.
+            </p>
+
+          )}
+
+          {segments.length > 0 && (
+
+            <>
+
+              <p className="mb-3 text-xs opacity-70">
+                Select a timestamp to jump to that part
+                of the lecture.
+              </p>
+
+              <div
+                className="max-h-[500px] space-y-2 overflow-y-auto"
+                aria-label="Transcript segments"
+              >
+
+                {segments.map((segment, index) => (
+
+                  <button
+                    key={index}
+                    type="button"
+                    aria-current={activeIndex === index ? 'true' : undefined}
+                    onClick={() => seekTo(segment.start)}
+                    className={`block w-full rounded-lg border p-3 text-left transition-colors ${
+                      activeIndex === index
+                        ? 'border-[#4D6A6D] bg-[#E1EBE5]'
+                        : 'border-[#D8CEBC] hover:bg-[#F2EBE0]'
+                    }`}
+                  >
+
+                    <span className="mb-1 block text-xs font-bold text-[#4D6A6D]">
+
+                      {formatTime(segment.start)}
+                      {' — '}
+                      {formatTime(segment.end)}
+
+                    </span>
+
+                    <span style={{ fontSize, lineHeight: 1.7 }}>
+                      {segment.text}
+                    </span>
+
+                  </button>
+
+                ))}
+
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+
+                <Button
+                  variant="outline"
+                  icon={Copy}
+                  onClick={copyTranscript}
+                >
+                  Copy
+                </Button>
+
+                <Button
+                  variant="outline"
+                  icon={Download}
+                  onClick={() =>
+                    downloadFile(
+                      result.transcript,
+                      'transcript.txt',
+                      'text/plain;charset=utf-8'
+                    )
+                  }
+                >
+                  TXT
+                </Button>
+
+                <Button
+                  variant="outline"
+                  icon={Download}
+                  onClick={() =>
+                    downloadFile(
+                      createVTT(segments),
+                      'captions.vtt',
+                      'text/vtt;charset=utf-8'
+                    )
+                  }
+                >
+                  VTT
+                </Button>
+
+              </div>
+
+            </>
+
+          )}
+
+        </section>
+
+      </div>
+
+      {error && (
+
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 p-4 text-red-800"
+        >
+
+          <AlertCircle size={20} />
+
+          {error}
+
+        </div>
+
+      )}
+
+      {notice && (
+
+        <p role="status" className="text-sm">
+          {notice}
+        </p>
+
+      )}
+
     </div>
+
   );
 }

@@ -154,7 +154,13 @@ export default function WorkspacePage() {
     />
   </Card>
 
-  {activeMode === 'learning' ? (
+  {activeMode === 'hearing' ? (
+
+  <Card className="p-4 sm:p-6">
+    <HearingMode material={material} />
+  </Card>
+
+) : activeMode === 'learning' ? (
     <>
       <Card className="p-4 sm:p-6">
         <LearningSupportMode material={material} />
@@ -185,10 +191,6 @@ export default function WorkspacePage() {
 
           {activeMode === 'visual' && (
             <VisualMode material={material} />
-          )}
-
-          {activeMode === 'hearing' && (
-            <HearingMode material={material} />
           )}
 
         </Card>
