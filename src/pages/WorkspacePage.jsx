@@ -140,24 +140,64 @@ export default function WorkspacePage() {
           </dl>
         </Card>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,.55fr)]">
-          <section aria-label="Material preview" className="min-w-0">
-            <MaterialPreview material={material} />
-          </section>
+        
+<div className="space-y-5">
 
-          <aside aria-label="Accessibility modes" className="min-w-0">
-            <Card className="p-4 sm:p-5">
-              <h2 className="mb-3 text-lg font-bold text-[#30484a]">Accessibility</h2>
-              <ModeSelector activeMode={activeMode} onModeChange={setActiveMode} />
+  <Card className="p-4 sm:p-5">
+    <h2 className="mb-3 text-lg font-bold text-[#30484a]">
+      Accessibility modes
+    </h2>
 
-              <div className="mt-4">
-                {activeMode === 'visual' && <VisualMode material={material} />}
-                {activeMode === 'hearing' && <HearingMode material={material} />}
-                {activeMode === 'learning' && <LearningSupportMode material={material} />}
-              </div>
-            </Card>
-          </aside>
+    <ModeSelector
+      activeMode={activeMode}
+      onModeChange={setActiveMode}
+    />
+  </Card>
+
+  {activeMode === 'learning' ? (
+    <>
+      <Card className="p-4 sm:p-6">
+        <LearningSupportMode material={material} />
+      </Card>
+
+      <details className="rounded-xl border border-[#D8CEBC] bg-white p-4">
+        <summary className="cursor-pointer font-semibold">
+          View original document
+        </summary>
+
+        <div className="mt-4">
+          <MaterialPreview material={material} />
         </div>
+      </details>
+    </>
+  ) : (
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,.55fr)]">
+
+      <section
+        aria-label="Material preview"
+        className="min-w-0"
+      >
+        <MaterialPreview material={material} />
+      </section>
+
+      <aside className="min-w-0">
+        <Card className="p-4 sm:p-5">
+
+          {activeMode === 'visual' && (
+            <VisualMode material={material} />
+          )}
+
+          {activeMode === 'hearing' && (
+            <HearingMode material={material} />
+          )}
+
+        </Card>
+      </aside>
+
+    </div>
+  )}
+
+</div>
       </PageContainer>
     </main>
   );

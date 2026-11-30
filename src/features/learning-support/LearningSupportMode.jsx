@@ -1,320 +1,457 @@
-import { useEffect, useRef, useState } from 'react';
+
+import { useEffect, useState } from 'react';
+
 import {
-  Accessibility,
-  AlertCircle,
-  CheckCircle2,
+  BookOpen,
+  Brain,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
   LoaderCircle,
-  SlidersHorizontal,
-  Type
+  AlertCircle
 } from 'lucide-react';
+
 import Button from '../../components/ui/Button';
-import Badge from '../../components/ui/Badge';
-import { isMockMode, simplifyText } from '../../services/accessibilityService';
 
-const MAX_CHARS = 5000;
-const MIN_FONT_SIZE = 16;
-const MAX_FONT_SIZE = 28;
+import {
+  extractDocumentPages
+} from '../../services/documentService';
 
-const SPACING_OPTIONS = [
-  { label: 'Normal', value: 1.6 },
-  { label: 'Relaxed', value: 1.9 },
-  { label: 'Spacious', value: 2.2 }
+import {
+  processLearningText
+} from '../../services/accessibilityService';
+
+const MODES = [
+  { id: 'simplify', label: 'Simplify' },
+  { id: 'summarize', label: 'Summarize' },
+  { id: 'concepts', label: 'Key concepts' }
 ];
 
-// The key makes React reset all state whenever the material changes.
 export default function LearningSupportMode({ material }) {
-  return <LearningPanel key={material?.id ?? 'no-material'} material={material} />;
+  return (
+    <LearningPanel
+      key={material?.id}
+      material={material}
+    />
+  );
 }
 
 function LearningPanel({ material }) {
-  const [dyslexiaFont, setDyslexiaFont] = useState(true);
-  const [fontSize, setFontSize] = useState(18);
-  const [lineSpacing, setLineSpacing] = useState(1.9);
 
+  const [pages, setPages] = useState([]);
+  const [pageIndex, setPageIndex] = useState(0);
   const [inputText, setInputText] = useState('');
+
+  const [mode, setMode] = useState('simplify');
+  const [result, setResult] = useState('');
+  const [resultMode, setResultMode] = useState('');
   const [originalText, setOriginalText] = useState('');
-  const [simplifiedText, setSimplifiedText] = useState('');
-  // status: 'idle' | 'loading' | 'success' | 'error'
-  const [status, setStatus] = useState('idle');
-  const [errorMessage, setErrorMessage] = useState('');
 
-  const [fileStatus, setFileStatus] = useState('idle'); // 'idle' | 'loading' | 'error'
-  const [fileNotice, setFileNotice] = useState('');
-  const runIdRef = useRef(0);
+  const [fontSize, setFontSize] = useState(18);
+  const [lineSpacing, setLineSpacing] = useState(1.8);
+  const [dyslexiaFont, setDyslexiaFont] = useState(true);
 
-  // Ignore any pending result when leaving this mode.
+  const [extracting, setExtracting] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
   useEffect(() => {
-    return () => {
-      runIdRef.current += 1;
-    };
-  }, []);
+    let cancelled = false;
 
-  // Reading presentation applied to the text areas below.
+    async function loadDocument() {
+      try {
+        setExtracting(true);
+        setError('');
+
+        const extracted = await extractDocumentPages(material);
+
+        if (!cancelled) {
+          setPages(extracted);
+          setPageIndex(0);
+          setInputText(extracted[0] || '');
+
+          if (!extracted.some(page => page.trim())) {
+            setNotice(
+              'No readable text was found. This document may require OCR.'
+            );
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setExtracting(false);
+        }
+      }
+    }
+
+    loadDocument();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [material]);
+
   const readingStyle = {
-    fontFamily: dyslexiaFont
-      ? 'Verdana, Tahoma, "Trebuchet MS", sans-serif'
-      : 'inherit',
     fontSize,
     lineHeight: lineSpacing,
-    letterSpacing: dyslexiaFont ? '0.05em' : 'normal',
-    wordSpacing: dyslexiaFont ? '0.16em' : 'normal',
-    textAlign: 'left'
+    fontFamily: dyslexiaFont
+      ? 'Verdana, Tahoma, sans-serif'
+      : 'inherit',
+    letterSpacing: dyslexiaFont ? '0.04em' : 'normal',
+    wordSpacing: dyslexiaFont ? '0.12em' : 'normal'
   };
 
-  const canLoadFile =
-    material?.fileType === 'text' && material.status === 'ready' && Boolean(material.fileUrl);
-  const isEmpty = inputText.trim() === '';
+  function changePage(index) {
+    if (
+      index < 0 ||
+      index >= pages.length ||
+      processing
+    ) return;
 
-  const handleLoadFile = async () => {
-    setFileStatus('loading');
-    setFileNotice('');
-    try {
-      const response = await fetch(material.fileUrl);
-      if (!response.ok) throw new Error('File request failed');
-      const text = await response.text();
-      if (!text.trim()) {
-        setFileStatus('error');
-        setFileNotice('This text file is empty. Type or paste some text instead.');
-        return;
-      }
-      setInputText(text.slice(0, MAX_CHARS));
-      setFileStatus('idle');
-      if (text.length > MAX_CHARS) {
-        setFileNotice(`The file is long, so only the first ${MAX_CHARS} characters were loaded.`);
-      }
-    } catch {
-      setFileStatus('error');
-      setFileNotice('The text file could not be loaded. Type or paste your text instead.');
-    }
-  };
-
-  const handleSimplify = async () => {
-    if (isEmpty) return;
-
-    runIdRef.current += 1;
-    const runId = runIdRef.current;
-    const textToSend = inputText.trim();
-
-    setStatus('loading');
-    setErrorMessage('');
-    try {
-      const result = await simplifyText(textToSend);
-      if (runId !== runIdRef.current) return;
-      setOriginalText(textToSend);
-      setSimplifiedText(result.simplifiedText);
-      setStatus('success');
-    } catch (error) {
-      if (runId !== runIdRef.current) return;
-      setErrorMessage(error.message || 'Something went wrong. Please try again.');
-      setStatus('error');
-    }
-  };
-
-  const handleClear = () => {
-    runIdRef.current += 1;
-    setInputText('');
+    setPageIndex(index);
+    setInputText(pages[index]);
+    setResult('');
     setOriginalText('');
-    setSimplifiedText('');
-    setStatus('idle');
-    setErrorMessage('');
-    setFileNotice('');
-    setFileStatus('idle');
+    setError('');
+    setNotice('');
+  }
+
+  async function generateResult() {
+    if (!inputText.trim() || processing) return;
+
+    const text = inputText.trim();
+
+    if (text.length > 12000) {
+      setError('Select a shorter section of text.');
+      return;
+    }
+
+    setProcessing(true);
+    setError('');
+    setNotice('');
+    setResult('');
+
+    try {
+      const response = await processLearningText(text, mode);
+
+      setOriginalText(text);
+      setResult(response.text);
+      setResultMode(mode);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  async function copyResult() {
+    try {
+      await navigator.clipboard.writeText(result);
+      setNotice('Result copied.');
+    } catch {
+      setNotice('Could not copy the result.');
+    }
+  }
+
+  function downloadResult() {
+    const blob = new Blob([result], {
+      type: 'text/plain;charset=utf-8'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = `${resultMode}-page-${pageIndex + 1}.txt`;
+
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  const resultHeading = {
+    simplify: 'Simplified explanation',
+    summarize: 'Summary',
+    concepts: 'Key concepts'
   };
 
   return (
     <div className="space-y-5">
+
+      {/* Header */}
       <div>
-        <h3 className="flex items-center gap-2 text-lg font-bold text-[#30484a]">
-          <Accessibility size={20} aria-hidden="true" />
-          Learning support
-        </h3>
-        <p className="mt-1 text-sm text-[#536466]">
-          Make text easier to read, then turn complex text into simpler wording.
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <Brain size={24} aria-hidden="true" />
+          Learning Support
+        </h2>
+
+        <p className="mt-1 text-sm opacity-80">
+          Understand your study material at your own pace.
         </p>
       </div>
 
       {/* Reading preferences */}
       <section
         aria-label="Reading preferences"
-        className="rounded-xl border border-[#D8CEBC] bg-[#F2EBE0] p-3"
+        className="flex flex-wrap items-center gap-3 rounded-xl border border-[#D8CEBC] bg-[#F2EBE0] p-4"
       >
-        <h4 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#536466]">
-          <SlidersHorizontal size={16} aria-hidden="true" />
-          Reading preferences
-        </h4>
-
         <Button
           variant={dyslexiaFont ? 'primary' : 'outline'}
-          icon={Type}
           aria-pressed={dyslexiaFont}
-          onClick={() => setDyslexiaFont((current) => !current)}
+          onClick={() => setDyslexiaFont(v => !v)}
         >
-          {dyslexiaFont ? 'Dyslexia-friendly text: on' : 'Dyslexia-friendly text: off'}
+          Reading-friendly font: {dyslexiaFont ? 'On' : 'Off'}
         </Button>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="w-full text-sm font-bold text-[#536466] sm:w-auto">Text size</span>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label="Decrease text size"
-            disabled={fontSize <= MIN_FONT_SIZE}
-            onClick={() => setFontSize((size) => Math.max(MIN_FONT_SIZE, size - 2))}
-          >
-            A−
-          </Button>
-          <output
-            aria-label={`Text size ${fontSize} pixels`}
-            className="min-w-16 rounded-lg border border-[#D8CEBC] bg-white px-3 py-2 text-center text-sm font-bold"
-          >
-            {fontSize}px
-          </output>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label="Increase text size"
-            disabled={fontSize >= MAX_FONT_SIZE}
-            onClick={() => setFontSize((size) => Math.min(MAX_FONT_SIZE, size + 2))}
-          >
-            A+
-          </Button>
-        </div>
+        <Button
+          variant="outline"
+          aria-label="Decrease text size"
+          disabled={fontSize <= 14}
+          onClick={() => setFontSize(v => Math.max(14, v - 2))}
+        >
+          A−
+        </Button>
 
-        <fieldset className="mt-3">
-          <legend className="mb-2 text-sm font-bold text-[#536466]">Line spacing</legend>
-          <div className="flex flex-wrap gap-2">
-            {SPACING_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={lineSpacing === option.value}
-                onClick={() => setLineSpacing(option.value)}
-                className={`min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-sm font-semibold ${
-                  lineSpacing === option.value
-                    ? 'border-[#4D6A6D] bg-[#4D6A6D] text-white'
-                    : 'border-[#798478]/50 bg-white text-[#30484a] hover:bg-[#C9ADA1]/20'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      </section>
+        <span aria-live="polite">{fontSize}px</span>
 
-      {/* Input */}
-      <section>
-        <label htmlFor="learning-support-input" className="mb-2 block text-sm font-bold text-[#30484a]">
-          Text to simplify
+        <Button
+          variant="outline"
+          aria-label="Increase text size"
+          disabled={fontSize >= 32}
+          onClick={() => setFontSize(v => Math.min(32, v + 2))}
+        >
+          A+
+        </Button>
+
+        <label className="flex items-center gap-2">
+          Line spacing
+
+          <select
+            value={lineSpacing}
+            onChange={e => setLineSpacing(Number(e.target.value))}
+            className="rounded-lg border bg-white p-2"
+          >
+            <option value={1.5}>Normal</option>
+            <option value={1.8}>Relaxed</option>
+            <option value={2.2}>Spacious</option>
+          </select>
         </label>
-        <textarea
-          id="learning-support-input"
-          value={inputText}
-          maxLength={MAX_CHARS}
-          rows={6}
-          placeholder="Paste or type the text you want to simplify."
-          onChange={(event) => setInputText(event.target.value)}
-          style={readingStyle}
-          className="w-full resize-y rounded-lg border border-[#798478]/60 bg-white p-3 text-[#2A3638]"
-        />
-        <p className="mt-1 text-xs text-[#536466]">
-          {inputText.length} / {MAX_CHARS} characters
-        </p>
-
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          {canLoadFile && (
-            <Button
-              variant="outline"
-              onClick={handleLoadFile}
-              isLoading={fileStatus === 'loading'}
-            >
-              Load text from this file
-            </Button>
-          )}
-          <Button
-            icon={Accessibility}
-            onClick={handleSimplify}
-            isLoading={status === 'loading'}
-            disabled={isEmpty}
-          >
-            {status === 'loading' ? 'Simplifying...' : 'Simplify text'}
-          </Button>
-          <Button variant="ghost" onClick={handleClear} disabled={isEmpty && status === 'idle'}>
-            Clear
-          </Button>
-        </div>
-
-        {isEmpty && (
-          <p className="mt-2 text-sm text-[#536466]">
-            Enter or paste some text to turn on “Simplify text”.
-            {!canLoadFile && material?.fileType !== 'text' && ' Text from PDFs, images or media must be pasted here.'}
-          </p>
-        )}
-        {fileNotice && (
-          <p
-            role={fileStatus === 'error' ? 'alert' : 'status'}
-            className={`mt-2 text-sm ${fileStatus === 'error' ? 'font-medium text-[#9A4A41]' : 'text-[#536466]'}`}
-          >
-            {fileNotice}
-          </p>
-        )}
       </section>
 
-      {/* Status and result */}
-      <div role="status" aria-live="polite">
-        {status === 'loading' && (
-          <p className="flex items-center gap-2 text-sm font-medium text-[#30484a]">
-            <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-            Simplifying your text...
-          </p>
-        )}
+      {/* Page navigation */}
+      {pages.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+
+          <Button
+            variant="outline"
+            icon={ChevronLeft}
+            disabled={pageIndex === 0 || processing}
+            onClick={() => changePage(pageIndex - 1)}
+          >
+            Previous
+          </Button>
+
+          <label className="flex items-center gap-2">
+            {material.fileType === 'pdf' ? 'Page' : 'Section'}
+
+            <select
+              value={pageIndex}
+              disabled={processing}
+              onChange={e => changePage(Number(e.target.value))}
+              className="rounded-lg border bg-white p-2"
+            >
+              {pages.map((_, index) => (
+                <option key={index} value={index}>
+                  {index + 1}
+                </option>
+              ))}
+            </select>
+
+            of {pages.length}
+          </label>
+
+          <Button
+            variant="outline"
+            icon={ChevronRight}
+            disabled={
+              pageIndex === pages.length - 1 || processing
+            }
+            onClick={() => changePage(pageIndex + 1)}
+          >
+            Next
+          </Button>
+
+        </div>
+      )}
+
+      {/* AI mode selection */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {MODES.map(item => (
+          <Button
+            key={item.id}
+            variant={mode === item.id ? 'primary' : 'outline'}
+            aria-pressed={mode === item.id}
+            disabled={processing}
+            onClick={() => setMode(item.id)}
+          >
+            {item.label}
+          </Button>
+        ))}
       </div>
 
-      {status === 'error' && (
+      {/* Extraction status */}
+      {extracting && (
         <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[#9A4A41]/40 bg-[#9A4A41]/10 p-3 text-sm text-[#6e342d]"
+          role="status"
+          className="flex items-center gap-2 rounded-xl border p-4"
         >
-          <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-bold">Could not simplify the text</p>
-            <p>{errorMessage} Your text is still here, so you can try again.</p>
-          </div>
+          <LoaderCircle className="animate-spin" />
+          Extracting document text...
         </div>
       )}
 
-      {status === 'success' && (
-        <section aria-label="Simplification result" className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="sage" icon={CheckCircle2}>Simplified</Badge>
-            {isMockMode && <Badge variant="almond">Demo result</Badge>}
-          </div>
+      {/* Reading and result area */}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
 
-          <div className="rounded-xl border border-[#D8CEBC] bg-[#F2EBE0] p-4">
-            <h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-[#536466]">
-              Original text
-            </h4>
-            <p style={readingStyle} className="whitespace-pre-wrap break-words text-[#2A3638]">
-              {originalText}
-            </p>
-          </div>
+        <section className="min-w-0 rounded-xl border border-[#D8CEBC] bg-white p-4">
 
-          <div className="rounded-xl border-2 border-[#4D6A6D] bg-white p-4">
-            <h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-[#30484a]">
-              Simplified text
-            </h4>
-            <p style={readingStyle} className="whitespace-pre-wrap break-words text-[#2A3638]">
-              {simplifiedText}
-            </p>
-          </div>
+          <h3 className="mb-3 flex items-center gap-2 font-bold">
+            <BookOpen size={18} />
+            Original content
+          </h3>
 
-          {isMockMode && (
-            <p className="text-sm text-[#536466]">
-              Demo mode: this result comes from a simple word-swapping demo, not a real AI model.
-            </p>
-          )}
+          <textarea
+            aria-label="Original study material"
+            value={inputText}
+            disabled={processing || extracting}
+            onChange={e => {
+              setInputText(e.target.value);
+              setResult('');
+              setOriginalText('');
+            }}
+            style={readingStyle}
+            rows={14}
+            placeholder="Extracted document text will appear here. You can also paste your own text."
+            className="w-full resize-y rounded-lg border border-[#D8CEBC] bg-white p-3"
+          />
+
+          <p className="mt-2 text-xs opacity-70">
+            {inputText.length} / 12000 characters
+          </p>
+
+          <p className="mt-2 text-xs opacity-70">
+            Generating a result sends this text to Gemini.
+            Avoid including confidential information.
+          </p>
+
+          <Button
+            className="mt-4"
+            icon={Brain}
+            disabled={
+              extracting ||
+              processing ||
+              !inputText.trim() ||
+              inputText.length > 12000
+            }
+            onClick={generateResult}
+          >
+            {processing
+              ? 'Generating...'
+              : `Generate ${mode === 'concepts' ? 'key concepts' : mode === 'summarize' ? 'summary' : 'explanation'}`}
+          </Button>
+
         </section>
+
+        <section
+          aria-label="AI-generated result"
+          className="min-w-0 rounded-xl border border-[#D8CEBC] bg-white p-4"
+        >
+
+          <h3 className="mb-3 font-bold">
+            {resultHeading[resultMode] || 'AI learning assistant'}
+          </h3>
+
+          {processing ? (
+            <div
+              role="status"
+              className="flex min-h-64 flex-col items-center justify-center gap-3"
+            >
+              <LoaderCircle
+                size={30}
+                className="animate-spin"
+              />
+
+              <p>Preparing your study material...</p>
+            </div>
+          ) : result ? (
+            <>
+              <div
+                style={readingStyle}
+                className="max-h-[650px] overflow-y-auto whitespace-pre-wrap break-words"
+              >
+                {result}
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  icon={Copy}
+                  onClick={copyResult}
+                >
+                  Copy
+                </Button>
+
+                <Button
+                  variant="outline"
+                  icon={Download}
+                  onClick={downloadResult}
+                >
+                  Download
+                </Button>
+              </div>
+
+              <p className="mt-3 text-xs opacity-70">
+                AI-generated from {originalText.length} characters
+                of source material. Verify important information
+                against the original document.
+              </p>
+            </>
+          ) : (
+            <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-center opacity-70">
+              <Brain size={40} />
+
+              <p>
+                Select a page and a learning option
+                to generate an explanation.
+              </p>
+            </div>
+          )}
+
+        </section>
+
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800"
+        >
+          <AlertCircle size={20} className="shrink-0" />
+          <p>{error}</p>
+        </div>
       )}
+
+      {notice && (
+        <p role="status" className="text-sm">
+          {notice}
+        </p>
+      )}
+
     </div>
   );
 }
