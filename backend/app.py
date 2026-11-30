@@ -1,6 +1,6 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
-
+from routes.accessibility import accessibility_bp
 from config import Config, BASE_DIR
 from models import db
 from routes.materials import materials_bp
@@ -28,6 +28,7 @@ def create_app():
     db.init_app(app)
 
     app.register_blueprint(materials_bp)
+    app.register_blueprint(accessibility_bp)
 
     with app.app_context():
         db.create_all()

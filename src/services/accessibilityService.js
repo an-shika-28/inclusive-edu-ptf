@@ -111,46 +111,49 @@ export const getTranscriptionJob = async (jobId) => {
   return request(`/api/accessibility/transcribe/${encodeURIComponent(jobId)}`);
 };
 
-// ---------- Text simplification ----------
 
-const MOCK_SIMPLIFY_DELAY_MS = 900;
+// ---------- AI Learning Support ----------
 
-// Very small word list for the demo only. Real simplification comes from the
-// backend LLM adapter later.
-const SIMPLE_WORDS = [
-  [/\butilize\b/gi, 'use'],
-  [/\bdemonstrate\b/gi, 'show'],
-  [/\bsubsequently\b/gi, 'then'],
-  [/\bapproximately\b/gi, 'about'],
-  [/\bnumerous\b/gi, 'many'],
-  [/\bcommence\b/gi, 'start'],
-  [/\bterminate\b/gi, 'end'],
-  [/\bin order to\b/gi, 'to'],
-  [/\bfurthermore\b/gi, 'also'],
-  [/\bhowever\b/gi, 'but'],
-  [/\btherefore\b/gi, 'so']
-];
-
-// Simplify text. Returns { simplifiedText }.
-export const simplifyText = async (text) => {
+export const processLearningText = async (
+  text,
+  mode = 'simplify'
+) => {
   const cleaned = (text || '').trim();
+
   if (!cleaned) {
-    throw new Error('Please enter some text to simplify.');
+    throw new Error('Please provide some text.');
   }
 
-  if (USE_MOCK) {
-    await sleep(MOCK_SIMPLIFY_DELAY_MS);
-    let simplified = cleaned;
-    SIMPLE_WORDS.forEach(([pattern, replacement]) => {
-      simplified = simplified.replace(pattern, replacement);
-    });
-    // Break long sentences at semicolons so each idea stands alone.
-    simplified = simplified.replace(/;\s+/g, '. ');
-    return { simplifiedText: simplified };
+  const responseKeys = {
+    simplify: 'simplifiedText',
+    summarize: 'summary',
+    concepts: 'keyConcepts'
+  };
+
+  if (!responseKeys[mode]) {
+    throw new Error('Invalid learning support mode.');
   }
 
-  return request('/api/accessibility/simplify', {
-    method: 'POST',
-    body: JSON.stringify({ text: cleaned })
-  });
+  const result = await request(
+    `/api/accessibility/${mode}`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ text: cleaned })
+    }
+  );
+
+  return {
+    text: result[responseKeys[mode]]
+  };
+};
+
+export const simplifyText = async (text) => {
+  const result = await processLearningText(
+    text,
+    'simplify'
+  );
+
+  return {
+    simplifiedText: result.text
+  };
 };
