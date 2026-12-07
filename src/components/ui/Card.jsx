@@ -2,10 +2,8 @@ import React from 'react';
 
 /**
  * Reusable Card component:
- * - 14px radius (rounded-xl)
- * - Subtle border in #D8CEBC
- * - Soft warm background #F9F6F0
- * - Minimal, quiet shadow
+ * - Clean white surface with Cool Steel border (#CBD7E3)
+ * - Subtle shadow and Yale Blue / Cool Steel hover emphasis
  */
 export default function Card({
   children,
@@ -16,9 +14,9 @@ export default function Card({
 }) {
   return (
     <Component
-      className={`bg-[#F9F6F0] border border-[#D8CEBC] rounded-xl p-6 shadow-xs ${
+      className={`bg-white border border-[#CBD7E3] rounded-2xl p-6 shadow-sm ${
         hoverEffect
-          ? 'transition-all duration-200 hover:border-[#A0A083] hover:shadow-sm'
+          ? 'transition-all duration-200 hover:-translate-y-1 hover:border-[#8DA9C4] hover:shadow-md'
           : ''
       } ${className}`}
       {...props}

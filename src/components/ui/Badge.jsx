@@ -2,21 +2,27 @@ import React from 'react';
 
 export default function Badge({
   children,
-  variant = 'sage',
+  variant = 'yale',
   className = '',
   icon: Icon
 }) {
   const variants = {
-    sage: 'bg-[#A0A083]/20 text-[#3d4b3d] border border-[#A0A083]/40',
-    almond: 'bg-[#C9ADA1]/25 text-[#4a362f] border border-[#C9ADA1]/50',
-    slate: 'bg-[#4D6A6D]/15 text-[#30484a] border border-[#4D6A6D]/30',
-    olive: 'bg-[#798478]/20 text-[#303d32] border border-[#798478]/40'
+    yale: 'bg-[#0D3B66]/10 text-[#0D3B66] border border-[#0D3B66]/25',
+    steel: 'bg-[#8DA9C4]/25 text-[#1E3A54] border border-[#8DA9C4]/50',
+    goldenrod: 'bg-[#FDF3D7] text-[#7D5300] border border-[#E0A11B]/50',
+    coffee: 'bg-[#2B1D16]/10 text-[#2B1D16] border border-[#2B1D16]/25',
+    grey: 'bg-[#B5B8BF]/25 text-[#3B3F47] border border-[#B5B8BF]/60',
+    /* Legacy aliases mapped cleanly */
+    sage: 'bg-[#8DA9C4]/25 text-[#0D3B66] border border-[#8DA9C4]/50',
+    almond: 'bg-[#FDF3D7] text-[#7D5300] border border-[#E0A11B]/50',
+    slate: 'bg-[#0D3B66]/10 text-[#0D3B66] border border-[#0D3B66]/25',
+    olive: 'bg-[#B5B8BF]/25 text-[#2B1D16] border border-[#B5B8BF]/60'
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase ${
-        variants[variant] || variants.sage
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase ${
+        variants[variant] || variants.yale
       } ${className}`}
     >
       {Icon && <Icon size={13} aria-hidden="true" />}

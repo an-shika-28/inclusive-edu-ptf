@@ -56,7 +56,6 @@ export default function LoginPage() {
     setIsSubmitting(true);
     setErrorMessage('');
 
-    // Smooth transition into selected dashboard per contract connection map
     setTimeout(() => {
       if (selectedRole === 'teacher') {
         navigate('/teacher');
@@ -67,21 +66,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EAE0CC] text-[#2A3638]">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#E6EFF7] via-[#F2F4F7] to-[#FDF3D7] text-[#2B1D16]">
       {/* Top Header Bar */}
-      <header className="border-b border-[#D8CEBC] bg-[#EAE0CC]/95 backdrop-blur-xs py-4">
+      <header className="border-b border-[#CBD7E3] bg-white/95 backdrop-blur-md py-4">
         <PageContainer>
           <div className="flex items-center justify-between">
             {/* Brand */}
             <Link
               to="/"
-              className="flex items-center gap-2.5 group focus-visible:outline-3 focus-visible:outline-[#4D6A6D] rounded-lg p-1 transition-colors"
+              className="flex items-center gap-2.5 group focus-visible:outline-3 focus-visible:outline-[#E0A11B] rounded-xl p-1 transition-colors"
               aria-label="Inclusive Education Platform - Return to homepage"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#4D6A6D] text-white flex items-center justify-center">
+              <div className="relative w-9 h-9 rounded-xl bg-[#0D3B66] text-white flex items-center justify-center">
                 <BookOpen size={20} aria-hidden="true" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#E0A11B] border-2 border-white" />
               </div>
-              <span className="font-bold text-lg text-[#4D6A6D] tracking-tight">
+              <span className="font-bold text-lg text-[#0D3B66] tracking-tight">
                 InclusiveEdu
               </span>
             </Link>
@@ -89,7 +89,7 @@ export default function LoginPage() {
             {/* Back to Home Link */}
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#536466] hover:text-[#4D6A6D] px-3 py-2 rounded-lg transition-colors focus-visible:outline-3 focus-visible:outline-[#4D6A6D]"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#565B64] hover:text-[#0D3B66] px-3 py-2 rounded-xl transition-colors focus-visible:outline-3 focus-visible:outline-[#E0A11B]"
             >
               <ArrowLeft size={16} aria-hidden="true" />
               <span>Back to home</span>
@@ -102,17 +102,17 @@ export default function LoginPage() {
       <main className="flex-1 flex items-center justify-center py-10 sm:py-16">
         <PageContainer>
           <div className="max-w-xl mx-auto">
-            <div className="bg-[#F9F6F0] border-2 border-[#D8CEBC] rounded-2xl p-6 sm:p-10 shadow-sm space-y-8">
+            <div className="bg-white border-2 border-[#CBD7E3] rounded-2xl p-6 sm:p-10 shadow-lg space-y-8">
               {/* Heading & Helper */}
               <div className="text-center space-y-2">
                 <div className="inline-block mb-1">
-                  <Badge variant="sage">Demo Role Selection</Badge>
+                  <Badge variant="goldenrod">Demo Role Selection</Badge>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-[#4D6A6D] tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66] tracking-tight">
                   Welcome to your learning space
                 </h1>
-                <p className="text-sm sm:text-base text-[#536466]">
-                  Choose how you'll use the platform.
+                <p className="text-sm sm:text-base text-[#565B64]">
+                  Choose how you&apos;ll use the platform.
                 </p>
               </div>
 
@@ -120,7 +120,7 @@ export default function LoginPage() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Role Selector Cards */}
                 <fieldset className="space-y-3">
-                  <legend className="text-xs font-bold text-[#6D7E7F] uppercase tracking-wider mb-2">
+                  <legend className="text-xs font-bold text-[#565B64] uppercase tracking-wider mb-2">
                     Select Your Role *
                   </legend>
 
@@ -132,18 +132,18 @@ export default function LoginPage() {
                       aria-pressed={selectedRole === 'teacher'}
                       onClick={() => handleRoleSelect('teacher')}
                       onKeyDown={(e) => handleKeyDownRole(e, 'teacher')}
-                      className={`relative p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-11 focus-visible:outline-3 focus-visible:outline-[#4D6A6D] ${
+                      className={`relative p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-11 focus-visible:outline-3 focus-visible:outline-[#E0A11B] ${
                         selectedRole === 'teacher'
-                          ? 'border-[#4D6A6D] bg-[#4D6A6D]/10 shadow-xs'
-                          : 'border-[#D8CEBC] bg-[#F2EBE0]/60 hover:bg-[#F2EBE0] hover:border-[#A0A083]'
+                          ? 'border-[#0D3B66] bg-[#E8F0F7] shadow-xs'
+                          : 'border-[#CBD7E3] bg-[#F8FAFC] hover:bg-[#EEF3F8] hover:border-[#8DA9C4]'
                       }`}
                     >
                       <div className="flex items-start justify-between">
                         <div
                           className={`w-11 h-11 rounded-xl flex items-center justify-center ${
                             selectedRole === 'teacher'
-                              ? 'bg-[#4D6A6D] text-white'
-                              : 'bg-[#4D6A6D]/20 text-[#4D6A6D]'
+                              ? 'bg-[#0D3B66] text-white'
+                              : 'bg-[#0D3B66]/15 text-[#0D3B66]'
                           }`}
                         >
                           <GraduationCap size={24} aria-hidden="true" />
@@ -151,17 +151,17 @@ export default function LoginPage() {
                         {selectedRole === 'teacher' && (
                           <CheckCircle2
                             size={20}
-                            className="text-[#4D6A6D]"
+                            className="text-[#0D3B66]"
                             aria-label="Selected"
                           />
                         )}
                       </div>
 
                       <div className="pt-3">
-                        <h3 className="font-bold text-base text-[#4D6A6D]">
+                        <h3 className="font-bold text-base text-[#0D3B66]">
                           Teacher
                         </h3>
-                        <p className="text-xs text-[#536466] mt-1 leading-snug">
+                        <p className="text-xs text-[#565B64] mt-1 leading-snug">
                           Upload, organize, and share learning materials with students.
                         </p>
                       </div>
@@ -174,18 +174,18 @@ export default function LoginPage() {
                       aria-pressed={selectedRole === 'student'}
                       onClick={() => handleRoleSelect('student')}
                       onKeyDown={(e) => handleKeyDownRole(e, 'student')}
-                      className={`relative p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-11 focus-visible:outline-3 focus-visible:outline-[#4D6A6D] ${
+                      className={`relative p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-11 focus-visible:outline-3 focus-visible:outline-[#E0A11B] ${
                         selectedRole === 'student'
-                          ? 'border-[#798478] bg-[#798478]/15 shadow-xs'
-                          : 'border-[#D8CEBC] bg-[#F2EBE0]/60 hover:bg-[#F2EBE0] hover:border-[#A0A083]'
+                          ? 'border-[#E0A11B] bg-[#FDF3D7] shadow-xs'
+                          : 'border-[#CBD7E3] bg-[#F8FAFC] hover:bg-[#FDF8E8] hover:border-[#E0A11B]/70'
                       }`}
                     >
                       <div className="flex items-start justify-between">
                         <div
                           className={`w-11 h-11 rounded-xl flex items-center justify-center ${
                             selectedRole === 'student'
-                              ? 'bg-[#798478] text-white'
-                              : 'bg-[#798478]/25 text-[#3b453a]'
+                              ? 'bg-[#E0A11B] text-[#2B1D16]'
+                              : 'bg-[#FDF3D7] text-[#8A5E00]'
                           }`}
                         >
                           <BookOpen size={24} aria-hidden="true" />
@@ -193,17 +193,17 @@ export default function LoginPage() {
                         {selectedRole === 'student' && (
                           <CheckCircle2
                             size={20}
-                            className="text-[#798478]"
+                            className="text-[#8A5E00]"
                             aria-label="Selected"
                           />
                         )}
                       </div>
 
                       <div className="pt-3">
-                        <h3 className="font-bold text-base text-[#4D6A6D]">
+                        <h3 className="font-bold text-base text-[#2B1D16]">
                           Student
                         </h3>
-                        <p className="text-xs text-[#536466] mt-1 leading-snug">
+                        <p className="text-xs text-[#565B64] mt-1 leading-snug">
                           Access shared materials and upload your own study files.
                         </p>
                       </div>
@@ -212,16 +212,16 @@ export default function LoginPage() {
                 </fieldset>
 
                 {/* Optional Prototype Details */}
-                <div className="space-y-4 pt-2 border-t border-[#D8CEBC]">
+                <div className="space-y-4 pt-2 border-t border-[#E6ECF2]">
                   <div>
                     <label
                       htmlFor="display-name"
-                      className="block text-xs font-semibold text-[#4D6A6D] uppercase tracking-wide mb-1.5"
+                      className="block text-xs font-bold text-[#0D3B66] uppercase tracking-wide mb-1.5"
                     >
-                      Display Name <span className="text-[#6D7E7F] normal-case font-normal">(optional)</span>
+                      Display Name <span className="text-[#565B64] normal-case font-normal">(optional)</span>
                     </label>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#798478]">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8DA9C4]">
                         <User size={16} aria-hidden="true" />
                       </div>
                       <input
@@ -230,7 +230,7 @@ export default function LoginPage() {
                         placeholder="e.g. Alex or Prof. Davis"
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-lg border border-[#D8CEBC] bg-[#F2EBE0]/60 focus:bg-[#F9F6F0] text-sm text-[#2A3638] placeholder-[#798478]/70"
+                        className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-xl border border-[#CBD7E3] bg-[#F8FAFC] focus:bg-white text-sm text-[#2B1D16] placeholder-[#9AA2AD]"
                       />
                     </div>
                   </div>
@@ -238,12 +238,12 @@ export default function LoginPage() {
                   <div>
                     <label
                       htmlFor="email-address"
-                      className="block text-xs font-semibold text-[#4D6A6D] uppercase tracking-wide mb-1.5"
+                      className="block text-xs font-bold text-[#0D3B66] uppercase tracking-wide mb-1.5"
                     >
-                      Email Address <span className="text-[#6D7E7F] normal-case font-normal">(optional for demo)</span>
+                      Email Address <span className="text-[#565B64] normal-case font-normal">(optional for demo)</span>
                     </label>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#798478]">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8DA9C4]">
                         <Mail size={16} aria-hidden="true" />
                       </div>
                       <input
@@ -252,7 +252,7 @@ export default function LoginPage() {
                         placeholder="you@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-lg border border-[#D8CEBC] bg-[#F2EBE0]/60 focus:bg-[#F9F6F0] text-sm text-[#2A3638] placeholder-[#798478]/70"
+                        className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-xl border border-[#CBD7E3] bg-[#F8FAFC] focus:bg-white text-sm text-[#2B1D16] placeholder-[#9AA2AD]"
                       />
                     </div>
                   </div>
@@ -262,9 +262,9 @@ export default function LoginPage() {
                 {errorMessage && (
                   <div
                     role="alert"
-                    className="p-3 rounded-lg bg-[#C9ADA1]/20 border border-[#C9ADA1] text-xs font-semibold text-[#78281f] flex items-center gap-2"
+                    className="p-3 rounded-xl bg-[#FDF3D7] border border-[#E0A11B] text-xs font-semibold text-[#2B1D16] flex items-center gap-2"
                   >
-                    <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+                    <AlertCircle size={16} className="shrink-0 text-[#8A5E00]" aria-hidden="true" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
@@ -274,7 +274,7 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 rounded-lg bg-[#4D6A6D] hover:bg-[#3d5557] active:bg-[#34494a] text-white font-semibold text-base transition-colors shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-3 focus-visible:outline-[#4D6A6D]"
+                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 rounded-xl bg-[#0D3B66] hover:bg-[#082744] text-white font-bold text-base transition-colors shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-3 focus-visible:outline-[#E0A11B]"
                   >
                     <span>
                       {selectedRole === 'teacher'
@@ -283,12 +283,12 @@ export default function LoginPage() {
                         ? 'Continue as student'
                         : 'Select a role to continue'}
                     </span>
-                    <ArrowRight size={18} aria-hidden="true" />
+                    <ArrowRight size={18} className="text-[#E0A11B]" aria-hidden="true" />
                   </button>
 
                   {/* Secondary contract prototype disclaimer */}
                   <div className="text-center">
-                    <p className="text-xs text-[#6D7E7F]">
+                    <p className="text-xs text-[#565B64]">
                       Demo prototype — use the demo flow to explore the interface.
                     </p>
                   </div>
@@ -300,7 +300,7 @@ export default function LoginPage() {
       </main>
 
       {/* Simple Accessible Footer */}
-      <footer className="py-6 border-t border-[#D8CEBC] text-center text-xs text-[#6D7E7F]">
+      <footer className="py-6 border-t border-[#CBD7E3] bg-white/80 text-center text-xs text-[#565B64]">
         <PageContainer>
           <p>
             Inclusive Education Platform &bull; Academic Prototype &bull; No production credentials collected
