@@ -9,35 +9,35 @@ export default function Footer() {
   };
 
   return (
-    <footer className="mt-20 border-t border-[#D8CEBC] bg-[#EAE0CC] py-12 text-[#536466]">
+    <footer className="mt-20 border-t-4 border-[#E0A11B] bg-[#2B1D16] py-14 text-[#CBD7E3]">
       <PageContainer>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[#D8CEBC]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[#4A362D]">
           {/* Brand & Mission Statement */}
           <div className="md:col-span-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#4D6A6D] text-white flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#0D3B66] border border-[#8DA9C4]/40 text-[#E0A11B] flex items-center justify-center">
                 <BookOpen size={18} aria-hidden="true" />
               </div>
-              <span className="font-bold text-lg text-[#4D6A6D]">
+              <span className="font-bold text-lg text-white">
                 InclusiveEdu
               </span>
             </div>
-            <p className="text-sm max-w-md text-[#536466] leading-relaxed">
+            <p className="text-sm max-w-md text-[#B5B8BF] leading-relaxed">
               An accessible learning platform designed around different student needs. Upload learning materials and adapt them with reading, listening, and cognitive support tools.
             </p>
           </div>
 
           {/* Quick Navigation Links */}
           <div className="md:col-span-3 space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#4D6A6D]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#E0A11B]">
               Platform Navigation
             </h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-sm text-[#CBD7E3]">
               <li>
                 <button
                   type="button"
                   onClick={scrollToTop}
-                  className="hover:text-[#4D6A6D] transition-colors cursor-pointer text-left"
+                  className="hover:text-[#E0A11B] transition-colors cursor-pointer text-left"
                 >
                   Home
                 </button>
@@ -45,7 +45,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#how-it-works"
-                  className="hover:text-[#4D6A6D] transition-colors"
+                  className="hover:text-[#E0A11B] transition-colors"
                 >
                   How it works
                 </a>
@@ -53,7 +53,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#modes"
-                  className="hover:text-[#4D6A6D] transition-colors"
+                  className="hover:text-[#E0A11B] transition-colors"
                 >
                   Accessibility modes
                 </a>
@@ -61,7 +61,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/login"
-                  className="hover:text-[#4D6A6D] transition-colors"
+                  className="hover:text-[#E0A11B] transition-colors"
                 >
                   Log in / Role selection
                 </Link>
@@ -71,14 +71,14 @@ export default function Footer() {
 
           {/* Project & Contract Note */}
           <div className="md:col-span-3 space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#4D6A6D]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#E0A11B]">
               Project Status
             </h2>
-            <div className="p-3.5 rounded-lg bg-[#F9F6F0] border border-[#D8CEBC] text-xs space-y-1.5 text-[#536466]">
-              <p className="font-semibold text-[#4D6A6D]">
+            <div className="p-4 rounded-xl bg-[#3B2820] border border-[#5A4035] text-xs space-y-1.5 text-[#CBD7E3]">
+              <p className="font-semibold text-[#F4C456]">
                 Prototype Stage
               </p>
-              <p>
+              <p className="text-[#B5B8BF]">
                 Academic prototype exploring accessible educational technology interfaces.
               </p>
             </div>
@@ -86,7 +86,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Note */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6D7E7F]">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9AA2AD]">
           <p>
             &copy; 2026 Inclusive Education Platform. Developed under Team Build Contract v4.
           </p>

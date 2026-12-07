@@ -1,27 +1,33 @@
-
 @import "tailwindcss";
 
 :root {
-  /* Exact Contract Color Palette */
-  --color-sand-dune: #EAE0CC;    /* App background, reading canvas */
-  --color-almond-silk: #C9ADA1;  /* Secondary surface, warm accent */
-  --color-dry-sage: #A0A083;     /* Muted mode accent, secondary UI */
-  --color-grey-olive: #798478;   /* Secondary buttons, borders, brand support */
-  --color-blue-slate: #4D6A6D;   /* Main brand, primary buttons, headings */
+  /* Core Brand Color Palette */
+  --color-yale-blue: #0D3B66;
+  --color-yale-blue-dark: #082744;
+  --color-yale-blue-light: #1B5285;
+  --color-cool-steel: #8DA9C4;
+  --color-cool-steel-soft: #E8F0F7;
+  --color-dusty-grey: #B5B8BF;
+  --color-dusty-grey-bg: #F2F4F7;
+  --color-goldenrod: #E0A11B;
+  --color-goldenrod-hover: #C68B10;
+  --color-goldenrod-soft: #FDF3D7;
+  --color-dark-coffee: #2B1D16;
+  --color-dark-coffee-soft: #3E2B23;
 
-  /* Neutral Surface & Text tokens */
-  --color-surface-card: #F9F6F0;
-  --color-surface-alt: #F2EBE0;
-  --color-text-main: #2A3638;
-  --color-text-muted: #536466;
-  --color-text-subtle: #6D7E7F;
-  --color-border: #D8CEBC;
-  --color-border-focus: #4D6A6D;
+  /* Surface & Text Tokens */
+  --color-surface-card: #FFFFFF;
+  --color-surface-alt: #EDF1F5;
+  --color-text-main: #2B1D16;
+  --color-text-muted: #565B64;
+  --color-text-subtle: #6E747F;
+  --color-border: #CBD7E3;
+  --color-border-focus: #0D3B66;
 
   /* Typography & Layout */
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--color-text-main);
-  background-color: var(--color-sand-dune);
+  background-color: var(--color-dusty-grey-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -52,7 +58,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: var(--color-sand-dune);
+  background-color: var(--color-dusty-grey-bg);
   color: var(--color-text-main);
   line-height: 1.5;
 }
@@ -63,7 +69,6 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid var(--color-blue-slate);
+  outline: 3px solid var(--color-goldenrod);
   outline-offset: 3px;
 }
-

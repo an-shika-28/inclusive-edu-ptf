@@ -1,10 +1,19 @@
 
 import React, { useRef, useState } from 'react';
-import { Upload, FileText, X } from 'lucide-react';
+import {
+  UploadCloud,
+  FileText,
+  X,
+  CheckCircle2,
+  FileImage,
+  Music,
+  Video,
+  Upload
+} from 'lucide-react';
 
 const allowedTypes = [
   'pdf', 'txt', 'png', 'jpg', 'jpeg',
-  'webp', 'mp3', 'wav', 'mp4','webm'
+  'webp', 'mp3', 'wav', 'mp4', 'webm'
 ];
 
 const mimeTypes = {
@@ -31,14 +40,15 @@ export default function FileUpload({
 }) {
   const [file, setFile] = useState(null);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [dragging, setDragging] = useState(false);
 
   const inputRef = useRef(null);
 
   const allowedExtensions = acceptedTypes
     ? acceptedTypes.map((type) =>
-        type.replace('.', '').toLowerCase()
-      )
+      type.replace('.', '').toLowerCase()
+    )
     : allowedTypes;
 
   const validateFile = (selectedFile) => {
@@ -60,10 +70,7 @@ export default function FileUpload({
       return 'The file MIME type is invalid or unsupported.';
     }
 
-    if (
-      maxSizeBytes &&
-      selectedFile.size > maxSizeBytes
-    ) {
+    if (maxSizeBytes && selectedFile.size > maxSizeBytes) {
       return 'The selected file exceeds the allowed file size.';
     }
 
@@ -78,33 +85,57 @@ export default function FileUpload({
     if (validationError) {
       setFile(null);
       setError(validationError);
+      setSuccess('');
       return;
     }
 
     setError('');
+    setSuccess('');
     setFile(selectedFile);
   };
 
-  const handleChange = (e) => {
-    selectFile(e.target.files[0]);
-    e.target.value = '';
+  const handleChange = (event) => {
+    selectFile(event.target.files[0]);
+    event.target.value = '';
   };
 
-  const handleDrop = (e) => {
-    e.preventDefault();
+  const handleDrop = (event) => {
+    event.preventDefault();
     setDragging(false);
-    selectFile(e.dataTransfer.files[0]);
+
+    if (!isUploading) {
+      selectFile(event.dataTransfer.files[0]);
+    }
   };
 
   const handleRemove = () => {
+    if (isUploading) return;
+
     setFile(null);
     setError('');
+    setSuccess('');
     onCancel?.();
   };
 
-  const handleUpload = () => {
+  // Upload and clear the file after success
+  const handleUpload = async () => {
     if (!file || isUploading) return;
-    onUpload?.(file);
+
+    try {
+      setError('');
+      setSuccess('');
+
+      const result = await onUpload?.(file);
+
+      if (result === false) {
+        return;
+      }
+
+      setFile(null);
+      setSuccess('Material uploaded successfully!');
+    } catch (err) {
+      setError(err.message || 'Upload failed. Please try again.');
+    }
   };
 
   const formatSize = (bytes) => {
@@ -117,28 +148,58 @@ export default function FileUpload({
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
+  const getFileIcon = () => {
+    if (!file) return FileText;
+
+    const extension = file.name.split('.').pop().toLowerCase();
+
+    if (['png', 'jpg', 'jpeg', 'webp'].includes(extension)) {
+      return FileImage;
+    }
+
+    if (['mp3', 'wav'].includes(extension)) {
+      return Music;
+    }
+
+    if (['mp4', 'webm'].includes(extension)) {
+      return Video;
+    }
+
+    return FileText;
+  };
+
+  const SelectedFileIcon = getFileIcon();
+
   return (
     <div className="upload-container">
       <div
-        className={`upload-box ${dragging ? 'dragging' : ''}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
+        className={`upload-box ${dragging ? 'dragging' : ''} ${file ? 'has-file' : ''}`}
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!isUploading) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <Upload size={32} aria-hidden="true" />
+        <div className="upload-icon-circle">
+          <UploadCloud size={34} strokeWidth={1.7} />
+        </div>
 
         <h3>{defaultTitle}</h3>
 
-        <p>Drag and drop your file here, or browse files.</p>
+        <p className="upload-description">
+          Drag and drop your study material here
+        </p>
+
+        <p className="upload-or">OR</p>
 
         <button
           type="button"
+          className="upload-browse-button"
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
         >
+          <Upload size={17} />
           Browse Files
         </button>
 
@@ -163,31 +224,51 @@ export default function FileUpload({
           }}
         />
 
-        <p id="upload-help">
+        <p id="upload-help" className="upload-format-help">
           Supported formats: {allowedExtensions.join(', ').toUpperCase()}
         </p>
 
         {maxSizeBytes && (
-          <p>Maximum size: {formatSize(maxSizeBytes)}</p>
+          <p className="upload-format-help">
+            Maximum file size: {formatSize(maxSizeBytes)}
+          </p>
         )}
       </div>
 
       {error && (
-        <p id="upload-error" role="alert">
+        <p id="upload-error" className="upload-error" role="alert">
           {error}
         </p>
       )}
 
-      {file && (
-        <div className="selected-file" role="status">
-          <FileText size={20} aria-hidden="true" />
+      {success && (
+        <p className="upload-success" role="status">
+          <CheckCircle2 size={18} />
+          {success}
+        </p>
+      )}
 
-          <span>
-            {file.name} ({formatSize(file.size)})
-          </span>
+      {file && (
+        <div className="selected-file">
+          <div className="selected-file-icon">
+            <SelectedFileIcon size={24} />
+          </div>
+
+          <div className="selected-file-info">
+            <strong>{file.name}</strong>
+            <span>
+              {formatSize(file.size)} · Ready to upload
+            </span>
+          </div>
+
+          <CheckCircle2
+            className="selected-file-check"
+            size={21}
+          />
 
           <button
             type="button"
+            className="remove-file-button"
             onClick={handleRemove}
             disabled={isUploading}
             aria-label="Remove selected file"
@@ -197,6 +278,7 @@ export default function FileUpload({
 
           <button
             type="button"
+            className="upload-submit-button"
             onClick={handleUpload}
             disabled={isUploading}
           >
