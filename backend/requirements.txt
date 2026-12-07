@@ -1,3 +1,7 @@
 Flask>=3.1,<4
 Flask-Cors>=5,<7
 Flask-SQLAlchemy>=3.1,<4
+google-genai
+python-dotenv
+faster-whisper==1.2.1
+av==16.0.1

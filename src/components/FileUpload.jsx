@@ -4,7 +4,7 @@ import { Upload, FileText, X } from 'lucide-react';
 
 const allowedTypes = [
   'pdf', 'txt', 'png', 'jpg', 'jpeg',
-  'webp', 'mp3', 'wav'
+  'webp', 'mp3', 'wav', 'mp4','webm'
 ];
 
 const mimeTypes = {
@@ -15,7 +15,9 @@ const mimeTypes = {
   jpeg: ['image/jpeg'],
   webp: ['image/webp'],
   mp3: ['audio/mpeg', 'audio/mp3'],
-  wav: ['audio/wav', 'audio/x-wav']
+  wav: ['audio/wav', 'audio/x-wav'],
+  mp4: ['video/mp4', 'audio/mp4'],
+  webm: ['video/webm', 'audio/webm']
 };
 
 export default function FileUpload({
