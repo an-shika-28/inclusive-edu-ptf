@@ -1,6 +1,9 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 
+from routes.accessibility import accessibility_bp
+from routes.transcription import transcription_bp
+
 from config import Config, BASE_DIR
 from models import db
 from routes.materials import materials_bp
@@ -9,10 +12,13 @@ from routes.materials import materials_bp
 def create_app():
 
     app = Flask(__name__)
+    CORS(app)
 
     app.config.from_object(Config)
 
     CORS(app, origins=[
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
     "http://localhost:3001",
     "http://127.0.0.1:3001",
     "http://localhost:5173",
@@ -26,6 +32,8 @@ def create_app():
     db.init_app(app)
 
     app.register_blueprint(materials_bp)
+    app.register_blueprint(accessibility_bp)
+    app.register_blueprint(transcription_bp)
 
     with app.app_context():
         db.create_all()
