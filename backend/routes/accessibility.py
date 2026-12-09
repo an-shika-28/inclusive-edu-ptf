@@ -1,6 +1,7 @@
 
 from flask import Blueprint, request, jsonify, current_app
 
+from auth import login_required
 from services.gemini_service import process_text
 
 accessibility_bp = Blueprint(
@@ -15,6 +16,7 @@ MAX_CHARS = 12000
 @accessibility_bp.post("/simplify")
 @accessibility_bp.post("/summarize")
 @accessibility_bp.post("/concepts")
+@login_required
 def learning_support():
 
     data = request.get_json(silent=True) or {}

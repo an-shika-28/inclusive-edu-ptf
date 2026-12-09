@@ -1,8 +1,13 @@
 const API_BASE = (
-  import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000'
+  import.meta.env.VITE_API_URL ||
+  `${window.location.protocol}//${window.location.hostname}:5000`
 ).replace(/\/$/, '');
 
 const MATERIALS_URL = `${API_BASE}/api/materials`;
+
+function notifyAuthenticationExpired() {
+  window.dispatchEvent(new Event('authentication-expired'));
+}
 
 const normalizeMaterial = (material) => {
   if (!material) return null;
@@ -17,7 +22,10 @@ const apiRequest = async (url, options = {}) => {
   let response;
 
   try {
-    response = await fetch(url, options);
+    response = await fetch(url, {
+      credentials: 'include',
+      ...options
+    });
   } catch {
     throw new Error(
       'Cannot connect to the backend. Make sure Flask is running.'
@@ -25,6 +33,10 @@ const apiRequest = async (url, options = {}) => {
   }
 
   const data = await response.json().catch(() => ({}));
+
+  if (response.status === 401) {
+    notifyAuthenticationExpired();
+  }
 
   if (!response.ok) {
     throw new Error(

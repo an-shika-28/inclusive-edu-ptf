@@ -185,7 +185,7 @@ function LearningPanel({ material }) {
 
       {/* Header */}
       <div>
-        <h2 className="flex items-center gap-2 text-xl font-bold">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-[#0D3B66]">
           <Brain size={24} aria-hidden="true" />
           Learning Support
         </h2>
@@ -198,7 +198,7 @@ function LearningPanel({ material }) {
       {/* Reading preferences */}
       <section
         aria-label="Reading preferences"
-        className="flex flex-wrap items-center gap-3 rounded-xl border border-[#D8CEBC] bg-[#F2EBE0] p-4"
+        className="flex flex-wrap items-center gap-3 rounded-xl border border-[#CBD7E3] bg-[#EDF1F5] p-4"
       >
         <Button
           variant={dyslexiaFont ? 'primary' : 'outline'}
@@ -234,7 +234,7 @@ function LearningPanel({ material }) {
           <select
             value={lineSpacing}
             onChange={e => setLineSpacing(Number(e.target.value))}
-            className="rounded-lg border bg-white p-2"
+            className="rounded-lg border border-[#CBD7E3] bg-white p-2"
           >
             <option value={1.5}>Normal</option>
             <option value={1.8}>Relaxed</option>
@@ -263,7 +263,7 @@ function LearningPanel({ material }) {
               value={pageIndex}
               disabled={processing}
               onChange={e => changePage(Number(e.target.value))}
-              className="rounded-lg border bg-white p-2"
+              className="rounded-lg border border-[#CBD7E3] bg-white p-2"
             >
               {pages.map((_, index) => (
                 <option key={index} value={index}>
@@ -318,9 +318,9 @@ function LearningPanel({ material }) {
       {/* Reading and result area */}
       <div className="grid items-start gap-4 lg:grid-cols-2">
 
-        <section className="min-w-0 rounded-xl border border-[#D8CEBC] bg-white p-4">
+        <section className="min-w-0 rounded-xl border border-[#CBD7E3] bg-white p-4">
 
-          <h3 className="mb-3 flex items-center gap-2 font-bold">
+          <h3 className="mb-3 flex items-center gap-2 font-bold text-[#0D3B66]">
             <BookOpen size={18} />
             Original content
           </h3>
@@ -337,7 +337,7 @@ function LearningPanel({ material }) {
             style={readingStyle}
             rows={14}
             placeholder="Extracted document text will appear here. You can also paste your own text."
-            className="w-full resize-y rounded-lg border border-[#D8CEBC] bg-white p-3"
+            className="w-full resize-y rounded-lg border border-[#CBD7E3] bg-white p-3"
           />
 
           <p className="mt-2 text-xs opacity-70">
@@ -369,10 +369,10 @@ function LearningPanel({ material }) {
 
         <section
           aria-label="AI-generated result"
-          className="min-w-0 rounded-xl border border-[#D8CEBC] bg-white p-4"
+          className="min-w-0 rounded-xl border border-[#CBD7E3] bg-white p-4"
         >
 
-          <h3 className="mb-3 font-bold">
+          <h3 className="mb-3 font-bold text-[#0D3B66]">
             {resultHeading[resultMode] || 'AI learning assistant'}
           </h3>
 

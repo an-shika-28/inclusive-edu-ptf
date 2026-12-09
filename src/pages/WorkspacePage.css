@@ -1,0 +1,40 @@
+.learning-workspace {
+  color: var(--color-text-main);
+}
+
+.learning-workspace button[class~="bg-[#4D6A6D]"] {
+  border-color: var(--color-yale-blue);
+  background-color: var(--color-yale-blue);
+  color: #FFFFFF;
+}
+
+.learning-workspace button[class~="bg-[#4D6A6D]"]:hover {
+  border-color: var(--color-yale-blue-dark);
+  background-color: var(--color-yale-blue-dark);
+}
+
+.learning-workspace button[class~="text-[#4D6A6D]"] {
+  border-color: var(--color-yale-blue);
+  color: var(--color-yale-blue);
+}
+
+.learning-workspace button[class~="text-[#4D6A6D]"]:hover {
+  background-color: var(--color-cool-steel-soft);
+}
+
+.learning-workspace button[class~="focus-visible:outline-[#4D6A6D]"]:focus-visible,
+.learning-workspace button[class~="focus-visible:outline-[#4D6A6D]"]:focus {
+  outline-color: var(--color-goldenrod);
+}
+
+.learning-workspace select,
+.learning-workspace textarea {
+  color: var(--color-text-main);
+}
+
+.learning-workspace select:focus-visible,
+.learning-workspace textarea:focus-visible {
+  border-color: var(--color-yale-blue);
+  outline: 3px solid var(--color-goldenrod);
+  outline-offset: 2px;
+}

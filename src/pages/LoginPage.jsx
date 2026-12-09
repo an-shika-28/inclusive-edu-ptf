@@ -1,77 +1,107 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import {
-  GraduationCap,
-  BookOpen,
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   AlertCircle,
-  User,
-  Mail
+  BookOpen,
+  LockKeyhole,
+  Mail,
+  User
 } from 'lucide-react';
 import PageContainer from '../components/ui/PageContainer';
 import Badge from '../components/ui/Badge';
+import { login, registerAccount } from '../services/authService';
 
-export default function LoginPage() {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default function LoginPage({ role, mode }) {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
 
-  // Preselection from query parameters (?role=teacher or ?role=student)
-  const [selectedRole, setSelectedRole] = useState(() => {
-    const roleParam = searchParams.get('role');
-    return roleParam === 'teacher' || roleParam === 'student' ? roleParam : null;
-  });
-
+  const isRegistering = mode === 'signup';
+  const roleName = role === 'teacher' ? 'Teacher' : 'Student';
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [teacherSignupCode, setTeacherSignupCode] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleRoleSelect = (role) => {
-    setSelectedRole(role);
-    setErrorMessage('');
-  };
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-  const handleKeyDownRole = (e, role) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleRoleSelect(role);
-    }
-  };
+    const cleanedEmail = email.trim().toLowerCase();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (!selectedRole) {
-      setErrorMessage('Please select a role (Teacher or Student) to continue.');
+    if (!cleanedEmail) {
+      setErrorMessage('Email address is required.');
       return;
     }
 
-    if (email.trim() && !email.includes('@')) {
-      setErrorMessage('Please enter a valid email address (e.g. you@example.com).');
+    if (!EMAIL_PATTERN.test(cleanedEmail)) {
+      setErrorMessage('Enter a valid email address.');
+      return;
+    }
+
+    if (!password) {
+      setErrorMessage('Password is required.');
+      return;
+    }
+
+    if (isRegistering && (password.length < 8 || !password.trim())) {
+      setErrorMessage('Password must be at least 8 characters long.');
+      return;
+    }
+
+    if (isRegistering && role === 'teacher' && !teacherSignupCode.trim()) {
+      setErrorMessage('Teacher invitation code is required.');
       return;
     }
 
     setIsSubmitting(true);
     setErrorMessage('');
 
-    setTimeout(() => {
-      if (selectedRole === 'teacher') {
-        navigate('/teacher');
-      } else {
-        navigate('/student');
-      }
-    }, 150);
+    try {
+      const response = isRegistering
+        ? await registerAccount({
+          email: cleanedEmail,
+          password,
+          displayName,
+          teacherSignupCode: role === 'teacher'
+            ? teacherSignupCode
+            : undefined
+        }, role)
+        : await login({
+          email: cleanedEmail,
+          password,
+          role
+        });
+
+      const user = response.user;
+      const dashboardPath = user.role === 'teacher'
+        ? '/teacher'
+        : '/student';
+      const requestedPath = location.state?.from?.pathname;
+      const canReturnToRequestedPath =
+        requestedPath?.startsWith('/workspace/') ||
+        requestedPath === dashboardPath;
+
+      navigate(
+        canReturnToRequestedPath ? requestedPath : dashboardPath,
+        { replace: true }
+      );
+    } catch (error) {
+      setErrorMessage(error.message || 'Unable to authenticate. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#E6EFF7] via-[#F2F4F7] to-[#FDF3D7] text-[#2B1D16]">
-      {/* Top Header Bar */}
       <header className="border-b border-[#CBD7E3] bg-white/95 backdrop-blur-md py-4">
         <PageContainer>
           <div className="flex items-center justify-between">
-            {/* Brand */}
             <Link
               to="/"
               className="flex items-center gap-2.5 group focus-visible:outline-3 focus-visible:outline-[#E0A11B] rounded-xl p-1 transition-colors"
@@ -86,7 +116,6 @@ export default function LoginPage() {
               </span>
             </Link>
 
-            {/* Back to Home Link */}
             <Link
               to="/"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#565B64] hover:text-[#0D3B66] px-3 py-2 rounded-xl transition-colors focus-visible:outline-3 focus-visible:outline-[#E0A11B]"
@@ -98,167 +127,134 @@ export default function LoginPage() {
         </PageContainer>
       </header>
 
-      {/* Main Role Selection Area */}
       <main className="flex-1 flex items-center justify-center py-10 sm:py-16">
         <PageContainer>
           <div className="max-w-xl mx-auto">
             <div className="bg-white border-2 border-[#CBD7E3] rounded-2xl p-6 sm:p-10 shadow-lg space-y-8">
-              {/* Heading & Helper */}
               <div className="text-center space-y-2">
                 <div className="inline-block mb-1">
-                  <Badge variant="goldenrod">Demo Role Selection</Badge>
+                  <Badge variant="goldenrod">Secure account access</Badge>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66] tracking-tight">
-                  Welcome to your learning space
+                  {roleName} {isRegistering ? 'Signup' : 'Login'}
                 </h1>
                 <p className="text-sm sm:text-base text-[#565B64]">
-                  Choose how you&apos;ll use the platform.
+                  {isRegistering
+                    ? `Create your ${role} account with your email address and password.`
+                    : `Log in with your registered ${role} account.`}
                 </p>
               </div>
 
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Role Selector Cards */}
-                <fieldset className="space-y-3">
-                  <legend className="text-xs font-bold text-[#565B64] uppercase tracking-wider mb-2">
-                    Select Your Role *
-                  </legend>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Teacher Option Card */}
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={selectedRole === 'teacher'}
-                      onClick={() => handleRoleSelect('teacher')}
-                      onKeyDown={(e) => handleKeyDownRole(e, 'teacher')}
-                      className={`relative p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-11 focus-visible:outline-3 focus-visible:outline-[#E0A11B] ${
-                        selectedRole === 'teacher'
-                          ? 'border-[#0D3B66] bg-[#E8F0F7] shadow-xs'
-                          : 'border-[#CBD7E3] bg-[#F8FAFC] hover:bg-[#EEF3F8] hover:border-[#8DA9C4]'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div
-                          className={`w-11 h-11 rounded-xl flex items-center justify-center ${
-                            selectedRole === 'teacher'
-                              ? 'bg-[#0D3B66] text-white'
-                              : 'bg-[#0D3B66]/15 text-[#0D3B66]'
-                          }`}
-                        >
-                          <GraduationCap size={24} aria-hidden="true" />
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {isRegistering && (
+                  <>
+                    <div>
+                      <label
+                        htmlFor="display-name"
+                        className="block text-xs font-bold text-[#0D3B66] uppercase tracking-wide mb-1.5"
+                      >
+                        Display Name <span className="text-[#565B64] normal-case font-normal">(optional)</span>
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8DA9C4]">
+                          <User size={16} aria-hidden="true" />
                         </div>
-                        {selectedRole === 'teacher' && (
-                          <CheckCircle2
-                            size={20}
-                            className="text-[#0D3B66]"
-                            aria-label="Selected"
-                          />
-                        )}
-                      </div>
-
-                      <div className="pt-3">
-                        <h3 className="font-bold text-base text-[#0D3B66]">
-                          Teacher
-                        </h3>
-                        <p className="text-xs text-[#565B64] mt-1 leading-snug">
-                          Upload, organize, and share learning materials with students.
-                        </p>
+                        <input
+                          id="display-name"
+                          type="text"
+                          maxLength={120}
+                          autoComplete="name"
+                          placeholder="e.g. Alex"
+                          value={displayName}
+                          onChange={(event) => setDisplayName(event.target.value)}
+                          className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-xl border border-[#CBD7E3] bg-[#F8FAFC] focus:bg-white text-sm text-[#2B1D16] placeholder-[#9AA2AD]"
+                        />
                       </div>
                     </div>
 
-                    {/* Student Option Card */}
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={selectedRole === 'student'}
-                      onClick={() => handleRoleSelect('student')}
-                      onKeyDown={(e) => handleKeyDownRole(e, 'student')}
-                      className={`relative p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-11 focus-visible:outline-3 focus-visible:outline-[#E0A11B] ${
-                        selectedRole === 'student'
-                          ? 'border-[#E0A11B] bg-[#FDF3D7] shadow-xs'
-                          : 'border-[#CBD7E3] bg-[#F8FAFC] hover:bg-[#FDF8E8] hover:border-[#E0A11B]/70'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div
-                          className={`w-11 h-11 rounded-xl flex items-center justify-center ${
-                            selectedRole === 'student'
-                              ? 'bg-[#E0A11B] text-[#2B1D16]'
-                              : 'bg-[#FDF3D7] text-[#8A5E00]'
-                          }`}
-                        >
-                          <BookOpen size={24} aria-hidden="true" />
-                        </div>
-                        {selectedRole === 'student' && (
-                          <CheckCircle2
-                            size={20}
-                            className="text-[#8A5E00]"
-                            aria-label="Selected"
-                          />
-                        )}
-                      </div>
+                  </>
+                )}
 
-                      <div className="pt-3">
-                        <h3 className="font-bold text-base text-[#2B1D16]">
-                          Student
-                        </h3>
-                        <p className="text-xs text-[#565B64] mt-1 leading-snug">
-                          Access shared materials and upload your own study files.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </fieldset>
-
-                {/* Optional Prototype Details */}
-                <div className="space-y-4 pt-2 border-t border-[#E6ECF2]">
+                {isRegistering && role === 'teacher' && (
                   <div>
                     <label
-                      htmlFor="display-name"
+                      htmlFor="teacher-signup-code"
                       className="block text-xs font-bold text-[#0D3B66] uppercase tracking-wide mb-1.5"
                     >
-                      Display Name <span className="text-[#565B64] normal-case font-normal">(optional)</span>
+                      Teacher Invitation Code *
                     </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8DA9C4]">
-                        <User size={16} aria-hidden="true" />
-                      </div>
-                      <input
-                        id="display-name"
-                        type="text"
-                        placeholder="e.g. Alex or Prof. Davis"
-                        value={displayName}
-                        onChange={(e) => setDisplayName(e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-xl border border-[#CBD7E3] bg-[#F8FAFC] focus:bg-white text-sm text-[#2B1D16] placeholder-[#9AA2AD]"
-                      />
-                    </div>
+                    <input
+                      id="teacher-signup-code"
+                      type="password"
+                      required
+                      maxLength={256}
+                      autoComplete="off"
+                      value={teacherSignupCode}
+                      onChange={(event) => setTeacherSignupCode(event.target.value)}
+                      className="w-full px-3.5 py-2.5 min-h-11 rounded-xl border border-[#CBD7E3] bg-[#F8FAFC] focus:bg-white text-sm text-[#2B1D16]"
+                    />
+                    <p className="mt-1.5 text-xs text-[#565B64]">
+                      Enter the invitation code provided by your administrator.
+                    </p>
                   </div>
+                )}
 
-                  <div>
-                    <label
-                      htmlFor="email-address"
-                      className="block text-xs font-bold text-[#0D3B66] uppercase tracking-wide mb-1.5"
-                    >
-                      Email Address <span className="text-[#565B64] normal-case font-normal">(optional for demo)</span>
-                    </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8DA9C4]">
-                        <Mail size={16} aria-hidden="true" />
-                      </div>
-                      <input
-                        id="email-address"
-                        type="email"
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-xl border border-[#CBD7E3] bg-[#F8FAFC] focus:bg-white text-sm text-[#2B1D16] placeholder-[#9AA2AD]"
-                      />
+                <div>
+                  <label
+                    htmlFor="email-address"
+                    className="block text-xs font-bold text-[#0D3B66] uppercase tracking-wide mb-1.5"
+                  >
+                    Email Address *
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8DA9C4]">
+                      <Mail size={16} aria-hidden="true" />
                     </div>
+                    <input
+                      id="email-address"
+                      type="email"
+                      required
+                      maxLength={254}
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-xl border border-[#CBD7E3] bg-[#F8FAFC] focus:bg-white text-sm text-[#2B1D16] placeholder-[#9AA2AD]"
+                    />
                   </div>
                 </div>
 
-                {/* Inline Error Message */}
+                <div>
+                  <label
+                    htmlFor="password"
+                    className="block text-xs font-bold text-[#0D3B66] uppercase tracking-wide mb-1.5"
+                  >
+                    Password *
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8DA9C4]">
+                      <LockKeyhole size={16} aria-hidden="true" />
+                    </div>
+                    <input
+                      id="password"
+                      type="password"
+                      required
+                      minLength={isRegistering ? 8 : undefined}
+                      maxLength={128}
+                      autoComplete={isRegistering ? 'new-password' : 'current-password'}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      className="w-full pl-10 pr-3.5 py-2.5 min-h-11 rounded-xl border border-[#CBD7E3] bg-[#F8FAFC] focus:bg-white text-sm text-[#2B1D16]"
+                    />
+                  </div>
+                  {isRegistering && (
+                    <p className="mt-1.5 text-xs text-[#565B64]">
+                      Use at least 8 characters.
+                    </p>
+                  )}
+                </div>
+
                 {errorMessage && (
                   <div
                     role="alert"
@@ -269,7 +265,6 @@ export default function LoginPage() {
                   </div>
                 )}
 
-                {/* Primary Action Button */}
                 <div className="space-y-3 pt-2">
                   <button
                     type="submit"
@@ -277,34 +272,34 @@ export default function LoginPage() {
                     className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 rounded-xl bg-[#0D3B66] hover:bg-[#082744] text-white font-bold text-base transition-colors shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-3 focus-visible:outline-[#E0A11B]"
                   >
                     <span>
-                      {selectedRole === 'teacher'
-                        ? 'Continue as teacher'
-                        : selectedRole === 'student'
-                        ? 'Continue as student'
-                        : 'Select a role to continue'}
+                      {isSubmitting
+                        ? 'Please wait...'
+                        : isRegistering
+                          ? `Create ${roleName} Account`
+                          : `Login as ${roleName}`}
                     </span>
                     <ArrowRight size={18} className="text-[#E0A11B]" aria-hidden="true" />
                   </button>
-
-                  {/* Secondary contract prototype disclaimer */}
-                  <div className="text-center">
-                    <p className="text-xs text-[#565B64]">
-                      Demo prototype — use the demo flow to explore the interface.
-                    </p>
-                  </div>
                 </div>
               </form>
+
+              <p className="text-center text-xs text-[#565B64]">
+                {isRegistering ? 'Already have an account?' : 'Need an account?'}{' '}
+                <Link
+                  to={`/${role}/${isRegistering ? 'login' : 'signup'}`}
+                  className="font-bold text-[#0D3B66] underline underline-offset-2 focus-visible:outline-3 focus-visible:outline-[#E0A11B]"
+                >
+                  {isRegistering ? 'Log in' : 'Sign up'}
+                </Link>
+              </p>
             </div>
           </div>
         </PageContainer>
       </main>
 
-      {/* Simple Accessible Footer */}
       <footer className="py-6 border-t border-[#CBD7E3] bg-white/80 text-center text-xs text-[#565B64]">
         <PageContainer>
-          <p>
-            Inclusive Education Platform &bull; Academic Prototype &bull; No production credentials collected
-          </p>
+          <p>Passwords are stored as salted, slow scrypt hashes and are never saved in plain text.</p>
         </PageContainer>
       </footer>
     </div>

@@ -1,9 +1,14 @@
 
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000'
+  import.meta.env.VITE_API_URL ||
+  `${window.location.protocol}//${window.location.hostname}:5000`
 ).replace(/\/$/, '');
 
 export const isMockMode = false;
+
+function notifyAuthenticationExpired() {
+  window.dispatchEvent(new Event('authentication-expired'));
+}
 
 async function request(path, options = {}) {
 
@@ -12,6 +17,7 @@ async function request(path, options = {}) {
   try {
 
     response = await fetch(`${API_BASE_URL}${path}`, {
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json'
       },
@@ -25,6 +31,10 @@ async function request(path, options = {}) {
   }
 
   const data = await response.json().catch(() => null);
+
+  if (response.status === 401) {
+    notifyAuthenticationExpired();
+  }
 
   if (!response.ok) {
 

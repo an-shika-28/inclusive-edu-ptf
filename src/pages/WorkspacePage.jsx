@@ -21,6 +21,7 @@ import HearingMode from '../features/hearing/HearingMode';
 import LearningSupportMode from '../features/learning-support/LearningSupportMode';
 
 import { getMaterialById } from '../services/materialService';
+import './WorkspacePage.css';
 
 
 export default function WorkspacePage() {
@@ -115,7 +116,7 @@ export default function WorkspacePage() {
 
     return (
 
-      <main className="min-h-screen py-8">
+      <main className="learning-workspace min-h-screen bg-[#F2F4F7] py-8 text-[#2B1D16]">
 
         <PageContainer>
 
@@ -142,7 +143,7 @@ export default function WorkspacePage() {
 
     return (
 
-      <main className="min-h-screen bg-[#EAE0CC] py-8">
+      <main className="learning-workspace min-h-screen bg-[#F2F4F7] py-8 text-[#2B1D16]">
 
         <PageContainer>
 
@@ -153,15 +154,15 @@ export default function WorkspacePage() {
 
             <AlertCircle
               size={32}
-              className="mb-4 text-[#9A4A41]"
+              className="mb-4 text-[#C93B4B]"
               aria-hidden="true"
             />
 
-            <h1 className="text-2xl font-bold text-[#30484a]">
+            <h1 className="text-2xl font-bold text-[#0D3B66]">
               Material not found
             </h1>
 
-            <p className="mt-2 max-w-md text-[#536466]">
+            <p className="mt-2 max-w-md text-[#565B64]">
 
               {loadError ||
                 'The requested material is unavailable.'}
@@ -197,7 +198,7 @@ export default function WorkspacePage() {
 
   return (
 
-    <main className="min-h-screen bg-[#EAE0CC] py-6 sm:py-8">
+    <main className="learning-workspace min-h-screen bg-[#F2F4F7] py-6 text-[#2B1D16] sm:py-8">
 
       <PageContainer>
 
@@ -218,11 +219,11 @@ export default function WorkspacePage() {
 
             <div className="min-w-0">
 
-              <p className="text-xs font-bold uppercase tracking-wide text-[#798478]">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#6E747F]">
                 Learning workspace
               </p>
 
-              <h1 className="mt-1 break-words text-2xl font-bold text-[#30484a] sm:text-3xl">
+              <h1 className="mt-1 break-words text-2xl font-extrabold tracking-tight text-[#0D3B66] sm:text-3xl">
                 {material.title}
               </h1>
 
@@ -292,7 +293,7 @@ export default function WorkspacePage() {
 
           <Card className="p-4 sm:p-5">
 
-            <h2 className="mb-3 text-lg font-bold text-[#30484a]">
+            <h2 className="mb-3 text-lg font-bold text-[#0D3B66]">
               Accessibility modes
             </h2>
 
@@ -347,9 +348,9 @@ export default function WorkspacePage() {
 
           {activeMode !== 'hearing' && (
 
-            <details className="rounded-xl border border-[#D8CEBC] bg-white p-4">
+            <details className="rounded-2xl border border-[#CBD7E3] bg-white p-4 shadow-sm">
 
-              <summary className="cursor-pointer font-semibold text-[#30484a]">
+              <summary className="cursor-pointer font-semibold text-[#0D3B66] focus-visible:outline-3 focus-visible:outline-[#E0A11B]">
                 View original material
               </summary>
 
@@ -380,11 +381,11 @@ function InfoItem({ label, value }) {
 
     <div className="min-w-0">
 
-      <dt className="text-xs font-bold uppercase tracking-wide text-[#798478]">
+      <dt className="text-xs font-bold uppercase tracking-wide text-[#6E747F]">
         {label}
       </dt>
 
-      <dd className="mt-1 break-words text-sm font-semibold text-[#30484a]">
+      <dd className="mt-1 break-words text-sm font-semibold text-[#2B1D16]">
         {value}
       </dd>
 

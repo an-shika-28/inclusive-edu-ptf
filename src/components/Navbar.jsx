@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { BookOpen, Menu, X, ArrowRight, LogIn } from 'lucide-react';
+import { BookOpen, Menu, X, ArrowRight, LogIn, LogOut } from 'lucide-react';
 import PageContainer from './ui/PageContainer';
 
-export default function Navbar() {
+export default function Navbar({
+  user = null,
+  onLogout,
+  isLoggingOut = false
+}) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -68,20 +72,39 @@ export default function Navbar() {
 
           {/* Desktop Action Buttons */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 px-4 py-2 min-h-11 text-sm font-semibold text-[#0D3B66] border border-[#8DA9C4] bg-[#EEF3F8]/60 hover:bg-[#E1EBF4] rounded-xl transition-colors focus-visible:outline-3 focus-visible:outline-[#E0A11B] focus-visible:outline-offset-2"
-            >
-              <LogIn size={16} aria-hidden="true" />
-              <span>Log in</span>
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 px-5 py-2 min-h-11 text-sm font-bold text-[#2B1D16] bg-[#E0A11B] hover:bg-[#C68B10] hover:text-white rounded-xl shadow-xs transition-colors focus-visible:outline-3 focus-visible:outline-[#0D3B66] focus-visible:outline-offset-2"
-            >
-              <span>Get started</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            {user ? (
+              <>
+                <span className="max-w-56 truncate text-sm font-semibold text-[#565B64]">
+                  {user.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  disabled={isLoggingOut}
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-11 text-sm font-semibold text-[#0D3B66] border border-[#8DA9C4] bg-[#EEF3F8]/60 hover:bg-[#E1EBF4] rounded-xl transition-colors disabled:opacity-60 focus-visible:outline-3 focus-visible:outline-[#E0A11B] focus-visible:outline-offset-2"
+                >
+                  <LogOut size={16} aria-hidden="true" />
+                  <span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/student/login"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-11 text-sm font-semibold text-[#0D3B66] border border-[#8DA9C4] bg-[#EEF3F8]/60 hover:bg-[#E1EBF4] rounded-xl transition-colors focus-visible:outline-3 focus-visible:outline-[#E0A11B] focus-visible:outline-offset-2"
+                >
+                  <LogIn size={16} aria-hidden="true" />
+                  <span>Log in</span>
+                </Link>
+                <Link
+                  to="/student/signup"
+                  className="inline-flex items-center gap-2 px-5 py-2 min-h-11 text-sm font-bold text-[#2B1D16] bg-[#E0A11B] hover:bg-[#C68B10] hover:text-white rounded-xl shadow-xs transition-colors focus-visible:outline-3 focus-visible:outline-[#0D3B66] focus-visible:outline-offset-2"
+                >
+                  <span>Get started</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Toggle Button */}
@@ -118,22 +141,44 @@ export default function Navbar() {
               Accessibility modes
             </button>
             <div className="pt-2 border-t border-[#CBD7E3] flex flex-col gap-2.5 px-2">
-              <Link
-                to="/login"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-11 text-base font-semibold text-[#0D3B66] border border-[#8DA9C4] bg-[#EEF3F8]/60 rounded-xl hover:bg-[#E1EBF4]"
-              >
-                <LogIn size={18} aria-hidden="true" />
-                <span>Log in</span>
-              </Link>
-              <Link
-                to="/login"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-11 text-base font-bold text-[#2B1D16] bg-[#E0A11B] hover:bg-[#C68B10] hover:text-white rounded-xl shadow-xs"
-              >
-                <span>Get started</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
+              {user ? (
+                <>
+                  <p className="px-2 text-sm font-semibold text-[#565B64]">
+                    {user.email}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onLogout?.();
+                    }}
+                    disabled={isLoggingOut}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-11 text-base font-semibold text-[#0D3B66] border border-[#8DA9C4] bg-[#EEF3F8]/60 rounded-xl hover:bg-[#E1EBF4] disabled:opacity-60"
+                  >
+                    <LogOut size={18} aria-hidden="true" />
+                    <span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/student/login"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-11 text-base font-semibold text-[#0D3B66] border border-[#8DA9C4] bg-[#EEF3F8]/60 rounded-xl hover:bg-[#E1EBF4]"
+                  >
+                    <LogIn size={18} aria-hidden="true" />
+                    <span>Log in</span>
+                  </Link>
+                  <Link
+                    to="/student/signup"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-11 text-base font-bold text-[#2B1D16] bg-[#E0A11B] hover:bg-[#C68B10] hover:text-white rounded-xl shadow-xs"
+                  >
+                    <span>Get started</span>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}

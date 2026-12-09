@@ -1,6 +1,7 @@
 
 import * as pdfjs from 'pdfjs-dist';
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { notifyAuthenticationExpired } from './authService';
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -10,7 +11,12 @@ export async function extractDocumentPages(material) {
   }
 
   if (material.fileType === 'text') {
-    const response = await fetch(material.fileUrl);
+    const response = await fetch(material.fileUrl, {
+      credentials: 'include'
+    });
+    if (response.status === 401) {
+      notifyAuthenticationExpired();
+    }
 
     if (!response.ok) {
       throw new Error('Could not load the text file.');
@@ -27,19 +33,24 @@ export async function extractDocumentPages(material) {
     );
   }
 
-  const response = await fetch(material.fileUrl);
+  const response = await fetch(material.fileUrl, {
+    credentials: 'include'
+  });
+  if (response.status === 401) {
+    notifyAuthenticationExpired();
+  }
 
-if (!response.ok) {
-  throw new Error(
-    `Could not load PDF: ${response.status}`
-  );
-}
+  if (!response.ok) {
+    throw new Error(
+      `Could not load PDF: ${response.status}`
+    );
+  }
 
-const buffer = await response.arrayBuffer();
+  const buffer = await response.arrayBuffer();
 
-const loadingTask = pdfjs.getDocument({
-  data: new Uint8Array(buffer)
-});
+  const loadingTask = pdfjs.getDocument({
+    data: new Uint8Array(buffer)
+  });
 
   try {
     const pdf = await loadingTask.promise;

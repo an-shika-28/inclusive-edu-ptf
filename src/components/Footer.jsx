@@ -60,10 +60,10 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/login"
+                  to="/student/login"
                   className="hover:text-[#E0A11B] transition-colors"
                 >
-                  Log in / Role selection
+                  Log in / Sign up
                 </Link>
               </li>
             </ul>

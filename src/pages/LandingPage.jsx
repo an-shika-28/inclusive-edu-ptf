@@ -72,7 +72,7 @@ export default function LandingPage() {
                 {/* CTAs */}
                 <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                   <Link
-                    to="/login"
+                    to="/student/signup"
                     className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-12 rounded-xl bg-[#0D3B66] hover:bg-[#082744] text-white font-bold text-base shadow-md hover:shadow-lg transition-all text-center focus-visible:outline-3 focus-visible:outline-[#E0A11B]"
                   >
                     <span>Get started free</span>
@@ -376,7 +376,7 @@ export default function LandingPage() {
 
                 <div className="pt-6">
                   <Link
-                    to="/login"
+                    to="/student/login"
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-11 rounded-xl border-2 border-[#0D3B66] text-[#0D3B66] hover:bg-[#0D3B66] hover:text-white font-bold text-sm transition-colors text-center"
                   >
                     <span>Explore Visual Mode</span>
@@ -421,7 +421,7 @@ export default function LandingPage() {
 
                 <div className="pt-6">
                   <Link
-                    to="/login"
+                    to="/student/login"
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-11 rounded-xl border-2 border-[#8DA9C4] bg-[#EEF3F8]/60 text-[#0D3B66] hover:bg-[#8DA9C4] hover:text-white font-bold text-sm transition-colors text-center"
                   >
                     <span>Explore Hearing Mode</span>
@@ -466,7 +466,7 @@ export default function LandingPage() {
 
                 <div className="pt-6">
                   <Link
-                    to="/login"
+                    to="/student/login"
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-11 rounded-xl border-2 border-[#E0A11B] bg-[#FDF3D7]/60 text-[#2B1D16] hover:bg-[#E0A11B] font-bold text-sm transition-colors text-center"
                   >
                     <span>Explore Learning Support</span>
@@ -593,7 +593,7 @@ export default function LandingPage() {
 
                 <div className="pt-6">
                   <Link
-                    to="/login?role=teacher"
+                    to="/teacher/login"
                     className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 rounded-xl bg-[#0D3B66] hover:bg-[#082744] text-white font-bold text-base transition-colors shadow-sm text-center"
                   >
                     <span>Continue as Teacher</span>
@@ -628,7 +628,7 @@ export default function LandingPage() {
 
                 <div className="pt-6">
                   <Link
-                    to="/login?role=student"
+                    to="/student/login"
                     className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 rounded-xl bg-[#E0A11B] hover:bg-[#C68B10] hover:text-white text-[#2B1D16] font-bold text-base transition-colors shadow-sm text-center"
                   >
                     <span>Continue as Student</span>

@@ -6,6 +6,7 @@ from uuid import uuid4
 from threading import Lock
 from concurrent.futures import ThreadPoolExecutor
 
+from auth import can_access_material, current_user, login_required
 from models import db, Material
 from services.transcription_service import transcribe_file
 
@@ -51,6 +52,7 @@ def run_transcription(job_id, file_path, logger):
 
 
 @transcription_bp.post("/transcribe")
+@login_required
 def start_transcription():
 
     data = request.get_json(silent=True) or {}
@@ -65,8 +67,7 @@ def start_transcription():
 
     material = db.session.get(Material, material_id)
 
-    if not material:
-
+    if not material or not can_access_material(current_user(), material):
         return jsonify({
             "error": "Material not found."
         }), 404
@@ -152,6 +153,7 @@ def start_transcription():
 
 
 @transcription_bp.get("/transcribe/<job_id>")
+@login_required
 def get_transcription(job_id):
 
     with jobs_lock:
@@ -165,5 +167,12 @@ def get_transcription(job_id):
             }), 404
 
         result = dict(job)
+
+    material = db.session.get(Material, result["materialId"])
+
+    if not material or not can_access_material(current_user(), material):
+        return jsonify({
+            "error": "Transcription job not found."
+        }), 404
 
     return jsonify(result)

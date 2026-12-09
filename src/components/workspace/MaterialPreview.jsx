@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
+import { notifyAuthenticationExpired } from '../../services/authService';
 
 export default function MaterialPreview({ material }) {
   const [textContent, setTextContent] = useState('');
@@ -28,8 +29,12 @@ export default function MaterialPreview({ material }) {
       }
     });
 
-    fetch(material.fileUrl, { signal: controller.signal })
+    fetch(material.fileUrl, {
+      signal: controller.signal,
+      credentials: 'include'
+    })
       .then(async (response) => {
+        if (response.status === 401) notifyAuthenticationExpired();
         if (!response.ok) {
           throw new Error(`The text file could not be retrieved (${response.status}).`);
         }
@@ -95,7 +100,7 @@ export default function MaterialPreview({ material }) {
         <iframe
           title={`PDF preview: ${material.title}`}
           src={material.fileUrl}
-          className="w-full h-[520px] max-h-[70vh] rounded-lg border border-[#D8CEBC]"
+          className="w-full h-[520px] max-h-[70vh] rounded-lg border border-[#CBD7E3]"
         />
         <div className="mt-3 flex justify-end">
           <Button
@@ -136,7 +141,7 @@ export default function MaterialPreview({ material }) {
     return (
       <Card className="p-4 sm:p-6">
         {mediaError && (
-          <p role="alert" className="mb-4 text-sm font-medium text-[#9A4A41]">
+          <p role="alert" className="mb-4 text-sm font-medium text-[#A62837]">
             {mediaError}
           </p>
         )}
@@ -157,7 +162,7 @@ export default function MaterialPreview({ material }) {
     return (
       <Card className="p-3 sm:p-4">
         {mediaError && (
-          <p role="alert" className="mb-4 text-sm font-medium text-[#9A4A41]">
+          <p role="alert" className="mb-4 text-sm font-medium text-[#A62837]">
             {mediaError}
           </p>
         )}
@@ -209,7 +214,7 @@ export default function MaterialPreview({ material }) {
     if (textStatus === 'ready') {
       return (
         <Card className="p-5 sm:p-7">
-          <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words font-sans text-base leading-7 text-[#2A3638]">
+          <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words font-sans text-base leading-7 text-[#2B1D16]">
             {textContent}
           </pre>
         </Card>
@@ -241,9 +246,9 @@ function PreviewState({
       role={alert ? 'alert' : undefined}
       aria-live={live ? 'polite' : undefined}
     >
-      <Icon size={32} className={`mb-4 text-[#798478] ${iconClassName}`} aria-hidden="true" />
-      <h2 className="text-lg font-bold text-[#2A3638]">{title}</h2>
-      <p className="mt-2 max-w-md text-sm text-[#536466]">{message}</p>
+      <Icon size={32} className={`mb-4 text-[#6E747F] ${iconClassName}`} aria-hidden="true" />
+      <h2 className="text-lg font-bold text-[#0D3B66]">{title}</h2>
+      <p className="mt-2 max-w-md text-sm text-[#565B64]">{message}</p>
     </Card>
   );
 }

@@ -196,7 +196,7 @@ function HearingPanel({ material }) {
   if (!material || !['audio', 'video'].includes(material.fileType)) {
 
     return (
-      <div className="rounded-xl border border-[#D8CEBC] bg-[#F2EBE0] p-6 text-center">
+      <div className="rounded-xl border border-[#CBD7E3] bg-[#EDF1F5] p-6 text-center">
 
         <Headphones className="mx-auto mb-3" size={32} />
 
@@ -235,7 +235,7 @@ function HearingPanel({ material }) {
 
       <div>
 
-        <h2 className="flex items-center gap-2 text-xl font-bold">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-[#0D3B66]">
 
           <Headphones size={24} />
 
@@ -243,7 +243,7 @@ function HearingPanel({ material }) {
 
         </h2>
 
-        <p className="mt-1 text-sm text-[#536466]">
+        <p className="mt-1 text-sm text-[#565B64]">
           Follow lectures with readable transcripts
           and synchronized captions.
         </p>
@@ -296,9 +296,9 @@ function HearingPanel({ material }) {
 
         {/* Media player */}
 
-        <section className="min-w-0 rounded-xl border border-[#D8CEBC] bg-white p-4">
+        <section className="min-w-0 rounded-xl border border-[#CBD7E3] bg-white p-4">
 
-          <h3 className="mb-3 font-bold">
+          <h3 className="mb-3 font-bold text-[#0D3B66]">
             Lecture player
           </h3>
 
@@ -339,7 +339,7 @@ function HearingPanel({ material }) {
 
           {result && (
 
-            <div className="mt-4 space-y-1 text-sm text-[#536466]">
+            <div className="mt-4 space-y-1 text-sm text-[#565B64]">
 
               <p>Detected language: {result.language}</p>
 
@@ -357,9 +357,9 @@ function HearingPanel({ material }) {
 
         {/* Transcript */}
 
-        <section className="min-w-0 rounded-xl border border-[#D8CEBC] bg-white p-4">
+        <section className="min-w-0 rounded-xl border border-[#CBD7E3] bg-white p-4">
 
-          <h3 className="mb-3 font-bold">
+          <h3 className="mb-3 font-bold text-[#0D3B66]">
             Timestamped transcript
           </h3>
 
@@ -425,12 +425,12 @@ function HearingPanel({ material }) {
                     onClick={() => seekTo(segment.start)}
                     className={`block w-full rounded-lg border p-3 text-left transition-colors ${
                       activeIndex === index
-                        ? 'border-[#4D6A6D] bg-[#E1EBE5]'
-                        : 'border-[#D8CEBC] hover:bg-[#F2EBE0]'
+                        ? 'border-[#0D3B66] bg-[#E6EFF7]'
+                        : 'border-[#CBD7E3] hover:bg-[#EDF1F5]'
                     }`}
                   >
 
-                    <span className="mb-1 block text-xs font-bold text-[#4D6A6D]">
+                    <span className="mb-1 block text-xs font-bold text-[#0D3B66]">
 
                       {formatTime(segment.start)}
                       {' — '}

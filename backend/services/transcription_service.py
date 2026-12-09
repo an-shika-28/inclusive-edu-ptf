@@ -2,8 +2,6 @@
 import os
 from threading import Lock
 
-from faster_whisper import WhisperModel
-
 _model = None
 _model_lock = Lock()
 
@@ -13,6 +11,7 @@ def get_model():
     global _model
 
     if _model is None:
+        from faster_whisper import WhisperModel
 
         _model = WhisperModel(
             os.getenv("WHISPER_MODEL", "base"),

@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 from pathlib import Path
 from uuid import uuid4
 
+from auth import can_access_material, current_user, login_required
 from models import db, Material
 
 materials_bp = Blueprint(
@@ -49,24 +50,32 @@ MIME_TYPES = {
 
 # Get materials
 @materials_bp.route("", methods=["GET"])
+@login_required
 def get_materials():
 
     scope = request.args.get("scope")
+    user = current_user()
 
     query = Material.query
 
     if scope == "teacher":
 
+        if user.role != "teacher":
+            return jsonify({"error": "Teacher access is required."}), 403
+
         query = query.filter_by(
             owner_role="teacher",
-            owner_id="teacher01"
+            owner_id=user.id
         )
 
     elif scope == "student":
 
+        if user.role != "student":
+            return jsonify({"error": "Student access is required."}), 403
+
         query = query.filter_by(
             owner_role="student",
-            owner_id="student01"
+            owner_id=user.id
         )
 
     elif scope == "shared":
@@ -92,11 +101,12 @@ def get_materials():
 
 # Get a single material
 @materials_bp.route("/<material_id>", methods=["GET"])
+@login_required
 def get_material(material_id):
 
     material = db.session.get(Material, material_id)
 
-    if not material:
+    if not material or not can_access_material(current_user(), material):
         return jsonify({
             "error": "Material not found."
         }), 404
@@ -108,16 +118,17 @@ def get_material(material_id):
 
 # Upload a material
 @materials_bp.route("", methods=["POST"])
+@login_required
 def upload_material():
 
     file = request.files.get("file")
-
     owner_role = request.form.get("ownerRole")
+    user = current_user()
 
-    if owner_role not in ["teacher", "student"]:
+    if owner_role != user.role:
         return jsonify({
-            "error": "Invalid owner role."
-        }), 400
+            "error": "You cannot upload materials for another role."
+        }), 403
 
     if not file or not file.filename:
         return jsonify({
@@ -154,12 +165,8 @@ def upload_material():
         stored_name=stored_name,
         file_type=FILE_TYPES[extension],
         mime_type=MIME_TYPES[extension],
-        owner_id=(
-            "teacher01"
-            if owner_role == "teacher"
-            else "student01"
-        ),
-        owner_role=owner_role,
+        owner_id=user.id,
+        owner_role=user.role,
         visibility="private",
         status="ready"
     )
@@ -200,11 +207,12 @@ def upload_material():
     "/<material_id>/visibility",
     methods=["PATCH"]
 )
+@login_required
 def update_visibility(material_id):
 
     material = db.session.get(Material, material_id)
 
-    if not material:
+    if not material or material.owner_id != current_user().id:
         return jsonify({
             "error": "Material not found."
         }), 404
@@ -237,11 +245,12 @@ def update_visibility(material_id):
     "/<material_id>/file",
     methods=["GET"]
 )
+@login_required
 def serve_file(material_id):
 
     material = db.session.get(Material, material_id)
 
-    if not material:
+    if not material or not can_access_material(current_user(), material):
         return jsonify({
             "error": "Material not found."
         }), 404
@@ -264,11 +273,12 @@ def serve_file(material_id):
     "/<material_id>",
     methods=["DELETE"]
 )
+@login_required
 def delete_material(material_id):
 
     material = db.session.get(Material, material_id)
 
-    if not material:
+    if not material or material.owner_id != current_user().id:
         return jsonify({
             "error": "Material not found."
         }), 404

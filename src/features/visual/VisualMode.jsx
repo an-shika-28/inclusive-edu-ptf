@@ -366,7 +366,7 @@ function VisualReader({ material }) {
 
       <div>
 
-        <h2 className="flex items-center gap-2 text-xl font-bold">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-[#0D3B66]">
 
           <Eye size={24} aria-hidden="true" />
 
@@ -374,7 +374,7 @@ function VisualReader({ material }) {
 
         </h2>
 
-        <p className="mt-1 text-sm text-[#536466]">
+        <p className="mt-1 text-sm text-[#565B64]">
           Read and listen to your study material
           with accessible reading controls.
         </p>
@@ -386,7 +386,7 @@ function VisualReader({ material }) {
 
       <section
         aria-label="Reading preferences"
-        className="flex flex-wrap items-center gap-3 rounded-xl border border-[#D8CEBC] bg-[#F2EBE0] p-4"
+        className="flex flex-wrap items-center gap-3 rounded-xl border border-[#CBD7E3] bg-[#EDF1F5] p-4"
       >
 
         <Button
@@ -416,7 +416,7 @@ function VisualReader({ material }) {
           <select
             value={lineSpacing}
             onChange={e => setLineSpacing(Number(e.target.value))}
-            className="rounded-lg border bg-white p-2"
+            className="rounded-lg border border-[#CBD7E3] bg-white p-2"
           >
 
             <option value={1.5}>Normal</option>
@@ -442,10 +442,10 @@ function VisualReader({ material }) {
 
       <section
         aria-label="Text to speech controls"
-        className="space-y-3 rounded-xl border border-[#D8CEBC] bg-white p-4"
+        className="space-y-3 rounded-xl border border-[#CBD7E3] bg-white p-4"
       >
 
-        <h3 className="flex items-center gap-2 font-bold">
+        <h3 className="flex items-center gap-2 font-bold text-[#0D3B66]">
 
           <Volume2 size={20} aria-hidden="true" />
 
@@ -507,7 +507,7 @@ function VisualReader({ material }) {
               value={rate}
               disabled={isSpeaking}
               onChange={e => setRate(Number(e.target.value))}
-              className="rounded-lg border bg-white p-2"
+              className="rounded-lg border border-[#CBD7E3] bg-white p-2"
             >
 
               <option value={0.5}>0.5x</option>
@@ -529,7 +529,7 @@ function VisualReader({ material }) {
               value={selectedVoice}
               disabled={isSpeaking}
               onChange={e => setSelectedVoice(e.target.value)}
-              className="max-w-full rounded-lg border bg-white p-2"
+              className="max-w-full rounded-lg border border-[#CBD7E3] bg-white p-2"
             >
 
               <option value="">Default voice</option>
@@ -555,7 +555,7 @@ function VisualReader({ material }) {
 
         <p
           role="status"
-          className="text-sm text-[#536466]"
+          className="text-sm text-[#565B64]"
         >
 
           {!speechSupported
@@ -597,7 +597,7 @@ function VisualReader({ material }) {
             <select
               value={pageIndex}
               onChange={e => changePage(Number(e.target.value))}
-              className="rounded-lg border bg-white p-2"
+              className="rounded-lg border border-[#CBD7E3] bg-white p-2"
             >
 
               {pages.map((_, index) => (
@@ -638,7 +638,7 @@ function VisualReader({ material }) {
         className={`min-h-64 max-h-[650px] overflow-y-auto rounded-xl border p-5 sm:p-8 ${
           highContrast
             ? 'border-black bg-black text-white'
-            : 'border-[#D8CEBC] bg-white text-[#2A3638]'
+            : 'border-[#CBD7E3] bg-white text-[#2B1D16]'
         }`}
       >
 
@@ -659,7 +659,7 @@ function VisualReader({ material }) {
 
           <>
 
-            <h3 className="mb-5 font-bold">
+            <h3 className="mb-5 font-bold text-[#0D3B66]">
 
               {material.fileType === 'image'
                 ? 'Material information'
@@ -678,7 +678,7 @@ function VisualReader({ material }) {
                     activeChunk === index
                       ? highContrast
                         ? 'bg-yellow-300 text-black'
-                        : 'bg-[#E1EBE5] text-[#172F30]'
+                        : 'bg-[#E6EFF7] text-[#082744]'
                       : ''
                   }`}
                 >
